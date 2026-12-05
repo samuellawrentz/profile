@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SEO from '../components/SEO.astro';
 
 const milestones = [
-  { year: '2017', title: 'First Job - Burning Glass', tag: 'Origin', accent: 'hsl(349, 98%, 34%)' },
+  { year: '2017', title: 'First Job - Burning Glass', tag: 'Origin', accent: 'var(--acc)' },
   { year: '2018', title: 'Web Development Transition', tag: 'Pivot', accent: 'hsl(213, 99%, 38%)' },
   { year: '2019', title: 'Frontend Developer at Plivo', tag: 'Growth', accent: 'hsl(169, 52%, 43%)' },
   { year: '2020', title: 'Senior Frontend Developer', tag: 'Resilience', accent: 'hsl(45, 90%, 50%)' },
@@ -12,7 +12,7 @@ const milestones = [
   { year: '2023', title: 'Promoted to SDE-2', tag: 'Leadership', accent: 'hsl(340, 70%, 50%)' },
   { year: '2024', title: 'Senior / Lead Engineer', tag: 'Ownership', accent: 'hsl(25, 90%, 55%)' },
   { year: '2025', title: 'SDE-3 & AI Innovation', tag: 'Innovation', accent: 'hsl(160, 70%, 40%)' },
-  { year: '2026', title: 'Promoted to Manager', tag: 'New Chapter', accent: 'hsl(265, 80%, 55%)' },
+  { year: '2026', title: 'Promoted to Manager', tag: 'New Chapter', accent: 'var(--cy)' },
 ];
 ---
 
@@ -112,7 +112,7 @@ const milestones = [
   }
 
   .about-hero__eyebrow {
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.2em;
@@ -121,22 +121,14 @@ const milestones = [
   }
 
   .about-hero__name {
-    font-family: 'Sora', 'Sora Fallback', 'IBM Plex Sans', 'IBM Plex Sans Fallback', sans-serif;
+    font-family: 'Geist', 'Sora Fallback', 'Geist', 'IBM Plex Sans Fallback', sans-serif;
     font-weight: 700;
     font-size: clamp(36px, 7vw, 64px);
     letter-spacing: -0.02em;
     line-height: 1.05;
     margin: 0 0 8px;
-    background: linear-gradient(
-      135deg,
-      hsl(349 98% 25%) 0%,
-      hsl(169deg 60% 22%) 50%,
-      hsl(349 98% 25%) 100%
-    );
-    background-size: 200% 200%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--ink);
+    text-shadow: none;
   }
 
   .about-hero__role {
@@ -166,7 +158,7 @@ const milestones = [
   }
 
   .about-link {
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
     font-size: 13px;
     color: var(--element2);
     text-decoration: none;
@@ -194,14 +186,14 @@ const milestones = [
   }
 
   .about-section__title {
-    font-family: 'Sora', 'Sora Fallback', 'IBM Plex Sans', 'IBM Plex Sans Fallback', sans-serif;
+    font-family: 'Geist', 'Sora Fallback', 'Geist', 'IBM Plex Sans Fallback', sans-serif;
     font-weight: 700;
     font-size: clamp(20px, 3vw, 28px);
     margin: 0;
   }
 
   .about-section__link {
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
     font-size: 13px;
     color: var(--element2);
     text-decoration: none;
@@ -248,7 +240,7 @@ const milestones = [
   }
 
   .journey-item__tag {
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
     font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;
@@ -257,7 +249,7 @@ const milestones = [
   }
 
   .journey-item__year {
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
     font-size: 13px;
     color: var(--element3);
   }
@@ -266,7 +258,7 @@ const milestones = [
     font-size: var(--body);
     font-weight: 600;
     color: var(--element1);
-    font-family: 'Sora', 'Sora Fallback', 'IBM Plex Sans', 'IBM Plex Sans Fallback', sans-serif;
+    font-family: 'Geist', 'Sora Fallback', 'Geist', 'IBM Plex Sans Fallback', sans-serif;
   }
 
   /* ── Activity card ── */
@@ -290,7 +282,7 @@ const milestones = [
   }
 
   .activity-card__icon {
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
     font-size: 22px;
     color: var(--primary-color);
     flex-shrink: 0;
@@ -301,7 +293,7 @@ const milestones = [
   }
 
   .activity-card__title {
-    font-family: 'Sora', 'Sora Fallback', 'IBM Plex Sans', 'IBM Plex Sans Fallback', sans-serif;
+    font-family: 'Geist', 'Sora Fallback', 'Geist', 'IBM Plex Sans Fallback', sans-serif;
     font-weight: 600;
     font-size: var(--body);
     margin-bottom: 2px;
@@ -313,7 +305,7 @@ const milestones = [
   }
 
   .activity-card__arrow {
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
     font-size: 18px;
     color: var(--element3);
   }

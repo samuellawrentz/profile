@@ -1,9 +1,8 @@
 ---
 import '../styles/tailwind.css';
 import '../styles/global.scss';
-import Footer from '../components/Footer.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
-import SessionTimer from '../components/SessionTimer';
+import TermBar from '../components/term/TermBar.astro';
+import TermFooter from '../components/term/TermFooter.astro';
 
 interface Props {
   title?: string;
@@ -16,7 +15,7 @@ const {
 } = Astro.props;
 ---
 
-<html lang="en" color-mode="light">
+<html lang="en" color-mode="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,34 +25,10 @@ const {
     <script src="https://analytics.ahrefs.com/analytics.js" data-key="rMO053bV6tJQSyh3NrQxiw" async></script>
     <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
 
-    <!-- Google Fonts: one consolidated, non-render-blocking request (print→all swap) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Preload above-fold latin subsets so text first-paints in the webfont (no swap CLS).
-         URLs are version-pinned; if Google bumps them the preload is wasted but fonts still load. -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYbSB4Zh.woff2" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/sora/v17/xMQbuFFYT72XzQUpDqW1KX4.woff2" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/materialiconsround/v109/LDItaoyNOAY6Uewc665JcIzCKsKc_M9flwmPq_HTTw.woff2" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@100;400;600;700&family=Sora:wght@300;600;700&family=JetBrains+Mono:wght@400;500;700;800&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <link
-      href="https://fonts.googleapis.com/icon?family=Material+Icons+Round&display=block"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@100;400;600;700&family=Sora:wght@300;600;700&family=JetBrains+Mono:wght@400;500;700;800&display=swap"
-        rel="stylesheet"
-      />
-      <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round&display=block" rel="stylesheet" />
-    </noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="alternate" type="application/rss+xml" title="Samuel Lawrentz" href="/rss.xml" />
 
     <!-- Google Tag Manager -->
     <script is:inline>
@@ -91,31 +66,13 @@ const {
         style="display:none;visibility:hidden"></iframe>
     </noscript>
 
-    <div class="logo site-header">
-      <a class="gradient" href="/" style="text-decoration:none;font-size:0;">
-        <span style="display:inline-flex;gap:16px;align-items:center;">
-          <img src="/assets/logo.jpg" alt="Samuel Lawrentz Logo" width="60" height="60" style="border-radius:50%;width:60px;height:60px;" />
-          <span>
-            <div class="text-body" style="font-size:20px;">Samuel Lawrentz</div>
-            <div class="text-caption">Design × Code × Systems</div>
-          </span>
-        </span>
-      </a>
-
-      <span class="site-header__actions">
-        <ThemeToggle />
-        <a class="rss header-action-icon" href="/rss.xml" aria-label="RSS feed">
-          <span class="material-icons-round" style="font-size:32px;" title="RSS feed">rss_feed</span>
-        </a>
-      </span>
-    </div>
+    <TermBar />
 
     <main>
       <slot />
     </main>
 
-    <div class="time"><SessionTimer client:idle /></div>
-    <Footer />
+    <TermFooter />
   </body>
 </html>
 

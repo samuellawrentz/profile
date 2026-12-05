@@ -1,0 +1,108 @@
+---
+// tmux-style status bar shared by every page that uses BaseLayout.
+const path = Astro.url.pathname;
+const wins = [
+  { k: 'home', href: '/' },
+  { k: 'blog', href: '/blog/' },
+  { k: 'hacks', href: '/hacks/' },
+  { k: 'journey', href: '/about-me/journey/' },
+  { k: 'projects', href: '/projects/quotes-generator/' },
+];
+const active = (href: string) =>
+  href === '/' ? path === '/' : href.startsWith('/projects/') ? path.startsWith('/projects/') : path.startsWith(href);
+---
+<nav class="tbar" aria-label="Site">
+  <div class="tbar__in">
+    <a class="tbar__sess" href="/">samuel</a>
+    <div class="tbar__wins">
+      {wins.map((w, i) => (
+        <a href={w.href} class={active(w.href) ? 'on' : ''} aria-current={active(w.href) ? 'page' : undefined}>{i}:{w.k}</a>
+      ))}
+    </div>
+    <button class="tbar__btn tbar__k" data-pal-open aria-label="Open command palette">⌘K</button>
+    <button class="tbar__btn" data-theme-toggle aria-label="Toggle theme">☾</button>
+  </div>
+</nav>
+
+<div class="tpal" data-pal role="dialog" aria-label="Command palette">
+  <div class="tpal__box">
+    <input data-pal-q placeholder="Jump to…" autocomplete="off" aria-label="Search pages" />
+    <ul data-pal-list></ul>
+  </div>
+</div>
+
+<script>
+  const cmds: [string, string, string][] = [
+    ['home', '/', 'page'], ['blog', '/blog/', 'page'], ['hacks', '/hacks/', 'page'],
+    ['journey', '/about-me/journey/', 'page'], ['coding activity', '/about-me/coding-activity/', 'page'],
+    ['about', '/about/', 'page'], ['quote studio', '/projects/quotes-generator/', 'project'],
+    ['pasttenser', '/projects/pasttenser/', 'project'], ['kron', 'https://krontab.xyz/', 'tool'],
+    ['rss', '/rss.xml', 'feed'], ['github', 'https://github.com/samuellawrentz', 'social'],
+    ['linkedin', 'https://in.linkedin.com/in/samuel-lawrentz', 'social'], ['x', 'https://twitter.com/samuellawrentz', 'social'],
+  ];
+  const root = document.documentElement;
+  const tb = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const setT = () => {
+    const d = root.getAttribute('color-mode') === 'dark';
+    tb.textContent = d ? '☀' : '☾';
+    tb.setAttribute('aria-label', d ? 'Switch to light theme' : 'Switch to dark theme');
+  };
+  setT();
+  tb.addEventListener('click', () => {
+    const n = root.getAttribute('color-mode') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('color-mode', n);
+    try { localStorage.setItem('color-mode', n); } catch (e) {}
+    setT();
+  });
+
+  const pal = document.querySelector<HTMLElement>('[data-pal]')!;
+  const q = document.querySelector<HTMLInputElement>('[data-pal-q]')!;
+  const ul = document.querySelector<HTMLElement>('[data-pal-list]')!;
+  let sel = 0, list = cmds;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
+  const render = () => {
+    const v = q.value.toLowerCase();
+    list = cmds.filter((c) => c[0].includes(v) || c[2].includes(v));
+    sel = Math.min(sel, Math.max(0, list.length - 1));
+    ul.innerHTML = list.length
+      ? list.map((c, i) => `<li class="${i === sel ? 'sel' : ''}"><a href="${c[1]}">${esc(c[0])}<span>${c[2]}</span></a></li>`).join('')
+      : '<li><a href="/">No match. Go home<span>esc</span></a></li>';
+  };
+  const open = () => { pal.classList.add('open'); q.value = ''; sel = 0; render(); q.focus(); };
+  const close = () => pal.classList.remove('open');
+  document.querySelectorAll('[data-pal-open]').forEach((b) => b.addEventListener('click', open));
+  pal.addEventListener('click', (e) => { if (e.target === pal) close(); });
+  addEventListener('keydown', (e) => {
+    const k = e.key, t = (document.activeElement?.tagName || '');
+    const typing = t === 'INPUT' || t === 'TEXTAREA' || (document.activeElement as HTMLElement)?.isContentEditable;
+    if ((k === 'k' && (e.metaKey || e.ctrlKey)) || (k === '/' && !typing && !pal.classList.contains('open'))) { e.preventDefault(); open(); return; }
+    if (!pal.classList.contains('open')) return;
+    if (k === 'Escape') close();
+    else if (k === 'ArrowDown') { sel = (sel + 1) % list.length; render(); e.preventDefault(); }
+    else if (k === 'ArrowUp') { sel = (sel - 1 + list.length) % list.length; render(); e.preventDefault(); }
+    else if (k === 'Enter') { const a = ul.querySelector<HTMLAnchorElement>('.sel a'); if (a) { close(); a.click(); } }
+  });
+  q.addEventListener('input', () => { sel = 0; render(); });
+</script>
+
+<style is:global>
+  .tbar { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--faint); }
+  .tbar__in { max-width: 1240px; margin: 0 auto; padding: 0 max(5vw, 16px); display: flex; align-items: center; gap: 10px; height: 52px; font: 13px var(--font-mono); }
+  .tbar__sess { color: var(--bg); background: var(--ink); padding: 3px 8px; border-radius: 3px; flex: none; text-decoration: none; }
+  .tbar__wins { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+  .tbar__wins a { flex: none; text-decoration: none; color: var(--dim); padding: 6px 8px; border-radius: 4px; }
+  .tbar__wins a:hover, .tbar__wins a.on { color: var(--ink); background: var(--bg2); }
+  .tbar__wins a.on::after { content: '*'; color: var(--acc); }
+  .tbar__btn { flex: none; font: inherit; color: var(--dim); background: none; border: 1px solid var(--faint); border-radius: 5px; min-width: 36px; height: 36px; padding: 0 9px; cursor: pointer; }
+  .tbar__btn:hover { color: var(--ink); border-color: var(--dim); }
+  .tbar a:focus-visible, .tbar__btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  @media (max-width: 600px) { .tbar__k { display: none; } }
+  .tpal { position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(6px); display: none; align-items: flex-start; justify-content: center; padding: 14vh 16px 0; }
+  .tpal.open { display: flex; }
+  .tpal__box { width: min(560px, 100%); background: var(--bg2); border: 1px solid var(--faint); border-radius: 12px; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .45); overflow: hidden; }
+  .tpal__box input { width: 100%; font: 16px var(--font-mono); padding: 16px 18px; background: transparent; border: 0; border-bottom: 1px solid var(--faint); color: var(--ink); outline: none; }
+  .tpal__box ul { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow: auto; }
+  .tpal__box li a { display: flex; justify-content: space-between; gap: 12px; padding: 11px 12px; border-radius: 7px; text-decoration: none; font-size: 15px; color: var(--ink); }
+  .tpal__box li a span { font: 12px var(--font-mono); color: var(--dim); }
+  .tpal__box li.sel a { background: var(--bg); color: var(--acc); }
+</style>
