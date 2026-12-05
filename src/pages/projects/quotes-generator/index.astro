@@ -1,940 +1,386 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const sizes = [
+  { k: 'square', label: '1:1', w: 1080, h: 1080 },
+  { k: 'portrait', label: '4:5', w: 1080, h: 1350 },
+  { k: 'wide', label: 'OG', w: 1200, h: 630 },
+];
+const themes = [
+  { k: 'photo', label: 'photo' },
+  { k: 'ink', label: 'ink' },
+  { k: 'paper', label: 'paper' },
+  { k: 'grid', label: 'grid' },
+  { k: 'dusk', label: 'dusk' },
+  { k: 'coral', label: 'coral' },
+];
 ---
 
 <BaseLayout
-  title="Free Quotes Image Generator Online - Samuel Lawrentz"
-  description="Create beautiful quote images with stunning backgrounds. No login required. Download as PNG instantly."
+  title="Quote Studio - Free Quote Image Generator - Samuel Lawrentz"
+  description="Make quote images in the browser: photo or solid backgrounds, a terminal style, square, 4:5 or OG sizes. No login, no watermark, download as PNG."
 >
-  <div class="qg-grain"></div>
-  <div class="qg">
+  <div class="qs">
+    <header class="qs__hd">
+      <p class="qs__cmd">quote --render --no-watermark</p>
+      <h1>Quote Studio.</h1>
+      <p class="qs__lede">Type a quote, pick a look, download a PNG. The preview is the exact image you get. No login, no watermark.</p>
+    </header>
 
-    <!-- Header -->
-    <section class="qg-hero">
-      <div class="qg-hero__text">
-        <h1 class="qg-hero__title">Quote<br/><span class="qg-hero__accent">Studio</span></h1>
-        <p class="qg-hero__sub">Craft beautiful quote images. No signup, no watermarks.</p>
-      </div>
-      <div class="qg-hero__geo" aria-hidden="true">
-        <div class="qg-geo__ring"></div>
-        <div class="qg-geo__dot qg-geo__dot--1"></div>
-        <div class="qg-geo__dot qg-geo__dot--2"></div>
-        <svg class="qg-geo__quotes" viewBox="0 0 48 48" fill="none">
-          <path d="M14 24c-4 0-6-2-6-6s2-6 6-6 6 2 6 6l-1 4c-1 3-3 5-5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M34 24c-4 0-6-2-6-6s2-6 6-6 6 2 6 6l-1 4c-1 3-3 5-5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-      </div>
-    </section>
+    <div class="qs__ws">
+      <!-- config pane -->
+      <form class="qs__cfg" id="qs-form" autocomplete="off" onsubmit="return false">
+        <div class="qs__tabs" aria-hidden="true"><span class="on">quote.config</span><span>render.png</span></div>
 
-    <!-- Canvas workspace -->
-    <section class="qg-workspace">
-      <div class="qg-canvas-wrap">
-        <!-- Live preview -->
-        <div class="qg-preview" id="qg-preview">
-          <div class="qg-preview__bg" id="qg-bg"></div>
-          <div class="qg-preview__overlay" id="qg-overlay"></div>
-          <div class="qg-preview__content">
-            <div class="qg-preview__quote" contenteditable="true" id="qg-quote" spellcheck="false">The only way to do great work is to love what you do.</div>
-            <div class="qg-preview__divider"></div>
-            <div class="qg-preview__author" contenteditable="true" id="qg-author" spellcheck="false">Steve Jobs</div>
+        <div class="f">
+          <label for="qs-quote">quote</label>
+          <textarea id="qs-quote" rows="4" maxlength="320">The only way to do great work is to love what you do.</textarea>
+        </div>
+        <div class="f">
+          <label for="qs-author">author</label>
+          <input id="qs-author" maxlength="60" value="Steve Jobs" />
+        </div>
+
+        <div class="f">
+          <span class="lb">style</span>
+          <div class="seg" data-key="style" role="radiogroup" aria-label="Style">
+            <button type="button" data-v="classic">classic</button>
+            <button type="button" data-v="terminal">terminal</button>
           </div>
         </div>
 
-        <!-- Hidden canvas for export -->
-        <canvas id="qg-canvas" width="1080" height="1080" style="display:none;"></canvas>
-      </div>
-
-      <!-- Controls panel -->
-      <div class="qg-controls">
-        <div class="qg-ctrl-group">
-          <label class="qg-ctrl-label">Background</label>
-          <div class="qg-bg-grid" id="qg-bg-grid"></div>
-          <button class="qg-load-more" id="qg-load-more">Load more backgrounds</button>
+        <div class="f">
+          <span class="lb">background</span>
+          <div class="seg seg--wrap" data-key="theme" role="radiogroup" aria-label="Background">
+            {themes.map((t) => <button type="button" data-v={t.k}>{t.label}</button>)}
+          </div>
+          <div class="thumbs" id="qs-thumbs" aria-label="Photos"></div>
         </div>
 
-        <div class="qg-ctrl-group">
-          <label class="qg-ctrl-label">Overlay</label>
-          <div class="qg-overlay-options" id="qg-overlay-options">
-            <button class="qg-pill qg-pill--active" data-overlay="dark">Dark</button>
-            <button class="qg-pill" data-overlay="light">Light</button>
-            <button class="qg-pill" data-overlay="gradient">Gradient</button>
-            <button class="qg-pill" data-overlay="none">None</button>
+        <div class="f" id="qs-overlay-f">
+          <span class="lb">overlay</span>
+          <div class="seg" data-key="overlay" role="radiogroup" aria-label="Overlay">
+            <button type="button" data-v="dark">dark</button>
+            <button type="button" data-v="light">light</button>
+            <button type="button" data-v="fade">fade</button>
+            <button type="button" data-v="none">none</button>
           </div>
         </div>
 
-        <div class="qg-ctrl-group">
-          <label class="qg-ctrl-label">Font</label>
-          <div class="qg-font-options" id="qg-font-options">
-            <button class="qg-pill qg-pill--active" data-font="serif" style="font-family:'Playfair Display',serif;">Serif</button>
-            <button class="qg-pill" data-font="sans" style="font-family:'Geist','Sora Fallback',sans-serif;">Sans</button>
-            <button class="qg-pill" data-font="mono" style="font-family:'Geist Mono','JetBrains Mono Fallback',monospace;">Mono</button>
+        <div class="row2">
+          <div class="f">
+            <span class="lb">font</span>
+            <div class="seg" data-key="font" role="radiogroup" aria-label="Font">
+              <button type="button" data-v="serif" style="font-family:'Playfair Display',Georgia,serif">serif</button>
+              <button type="button" data-v="sans">sans</button>
+              <button type="button" data-v="mono" style="font-family:var(--font-mono)">mono</button>
+            </div>
           </div>
-        </div>
-
-        <div class="qg-ctrl-group">
-          <label class="qg-ctrl-label">Text Align</label>
-          <div class="qg-align-options" id="qg-align-options">
-            <button class="qg-pill qg-pill--icon qg-pill--active" data-align="center" title="Center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="6" x2="18" y2="6"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="6" y1="14" x2="18" y2="14"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-            </button>
-            <button class="qg-pill qg-pill--icon" data-align="left" title="Left">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="16" y2="6"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="4" y1="14" x2="14" y2="14"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-            </button>
-            <button class="qg-pill qg-pill--icon" data-align="right" title="Right">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="20" y2="6"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="10" y1="14" x2="20" y2="14"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="qg-actions">
-          <button class="qg-btn qg-btn--secondary" id="qg-shuffle" title="Shuffle background">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-            Shuffle
-          </button>
-          <button class="qg-btn qg-btn--primary" id="qg-download">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download PNG
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Samples -->
-    <section class="qg-samples">
-      <h2 class="qg-samples__title">Samples</h2>
-      <p class="qg-samples__sub">A few examples of what you can create.</p>
-      <div class="qg-samples__grid">
-        <div class="qg-sample">
-          <div class="qg-sample__card" style="background-image:url('https://images.unsplash.com/photo-1499892477393-f675706cbe6e?w=400');">
-            <div class="qg-sample__overlay"></div>
-            <div class="qg-sample__text">
-              <p>"The best way to predict the future is to create it."</p>
-              <span>Peter Drucker</span>
+          <div class="f" id="qs-align-f">
+            <span class="lb">align</span>
+            <div class="seg" data-key="align" role="radiogroup" aria-label="Alignment">
+              <button type="button" data-v="left">left</button>
+              <button type="button" data-v="center">mid</button>
+              <button type="button" data-v="right">right</button>
             </div>
           </div>
         </div>
-        <div class="qg-sample">
-          <div class="qg-sample__card" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=400');">
-            <div class="qg-sample__overlay"></div>
-            <div class="qg-sample__text">
-              <p>"Stay hungry, stay foolish."</p>
-              <span>Steve Jobs</span>
-            </div>
+
+        <div class="f">
+          <span class="lb">size</span>
+          <div class="seg" data-key="size" role="radiogroup" aria-label="Size">
+            {sizes.map((s) => <button type="button" data-v={s.k}>{s.label} <small>{s.w}×{s.h}</small></button>)}
           </div>
         </div>
-        <div class="qg-sample">
-          <div class="qg-sample__card" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400');">
-            <div class="qg-sample__overlay"></div>
-            <div class="qg-sample__text">
-              <p>"Simplicity is the ultimate sophistication."</p>
-              <span>Leonardo da Vinci</span>
-            </div>
-          </div>
+
+        <div class="acts">
+          <button type="button" class="btn" id="qs-rand" title="Random quote (Q)">random quote</button>
+          <button type="button" class="btn" id="qs-shuf" title="Shuffle background (S)">shuffle bg</button>
+        </div>
+      </form>
+
+      <!-- preview pane -->
+      <div class="qs__out">
+        <div class="qs__stage" id="qs-stage">
+          <canvas id="qs-canvas" width="1080" height="1080" aria-label="Quote image preview"></canvas>
+        </div>
+        <div class="qs__bar">
+          <span id="qs-status" aria-live="polite">ready</span>
+          <span class="qs__keys"><kbd>Q</kbd> quote <kbd>S</kbd> shuffle <kbd>D</kbd> download</span>
+        </div>
+        <div class="acts acts--main">
+          <button type="button" class="btn p" id="qs-dl">download png</button>
+          <button type="button" class="btn" id="qs-copy">copy image</button>
         </div>
       </div>
-    </section>
-
+    </div>
   </div>
 </BaseLayout>
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Sora:wght@300;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
 
-<script is:inline>
-(function() {
-  // Curated Unsplash photo IDs - large pool for variety
-  const unsplashIds = [
-    'photo-1499892477393-f675706cbe6e', 'photo-1470252649378-9c29740c9fa8',
-    'photo-1518756131217-31eb79b20e8f', 'photo-1506905925346-21bda4d32df4',
-    'photo-1493246507139-91e8fad9978e', 'photo-1507400492013-162706c8c05e',
-    'photo-1476820865390-c52aeebb9891', 'photo-1464822759023-fed622ff2c3b',
-    'photo-1501785888041-af3ef285b470', 'photo-1472214103451-9374bd1c798e',
-    'photo-1433086966358-54859d0ed716', 'photo-1469474968028-56623f02e42e',
-    'photo-1447752875215-b2761acb3c5d', 'photo-1490682143684-14369e18dce8',
-    'photo-1505765050516-f72dcac9c60e', 'photo-1431512284068-4c4002298068',
-    'photo-1504567961542-e24d9439a724', 'photo-1465056836900-8f1e940b3b76',
-    'photo-1419242902214-272b3f66ee7a', 'photo-1500534314209-a25ddb2bd429',
-    'photo-1509316975850-ff9c5deb0cd9', 'photo-1446034295857-c899f4c4fbbe',
-    'photo-1536431311719-398b6704d4cc', 'photo-1549880338-65ddcdfd017b',
+<script>
+  const PHOTOS = [
+    'photo-1499892477393-f675706cbe6e', 'photo-1470252649378-9c29740c9fa8', 'photo-1518756131217-31eb79b20e8f',
+    'photo-1506905925346-21bda4d32df4', 'photo-1493246507139-91e8fad9978e', 'photo-1507400492013-162706c8c05e',
+    'photo-1476820865390-c52aeebb9891', 'photo-1464822759023-fed622ff2c3b', 'photo-1501785888041-af3ef285b470',
+    'photo-1472214103451-9374bd1c798e', 'photo-1433086966358-54859d0ed716', 'photo-1469474968028-56623f02e42e',
+    'photo-1447752875215-b2761acb3c5d', 'photo-1490682143684-14369e18dce8', 'photo-1505765050516-f72dcac9c60e',
+    'photo-1431512284068-4c4002298068', 'photo-1504567961542-e24d9439a724', 'photo-1465056836900-8f1e940b3b76',
+    'photo-1419242902214-272b3f66ee7a', 'photo-1500534314209-a25ddb2bd429', 'photo-1509316975850-ff9c5deb0cd9',
+    'photo-1446034295857-c899f4c4fbbe', 'photo-1536431311719-398b6704d4cc', 'photo-1549880338-65ddcdfd017b',
   ];
-
-  function unsplashUrl(id, w) {
-    return `https://images.unsplash.com/${id}?w=${w}&fit=crop&q=80`;
-  }
-
-  // Shuffle array in place
-  function shuffle(arr) {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  }
-
-  // Pick 8 random IDs from the pool for initial display
-  const shuffled = shuffle([...unsplashIds]);
-  const backgrounds = shuffled.slice(0, 8).map(id => ({
-    url: unsplashUrl(id, 800),
-    thumb: unsplashUrl(id, 120),
-    id,
-  }));
-
-  const fontMap = {
+  const QUOTES: [string, string][] = [
+    ['The only way to do great work is to love what you do.', 'Steve Jobs'],
+    ['Simplicity is prerequisite for reliability.', 'Edsger W. Dijkstra'],
+    ['Make it work, make it right, make it fast.', 'Kent Beck'],
+    ['Talk is cheap. Show me the code.', 'Linus Torvalds'],
+    ['Premature optimization is the root of all evil.', 'Donald Knuth'],
+    ['Programs must be written for people to read, and only incidentally for machines to execute.', 'Harold Abelson'],
+    ['The best way to predict the future is to invent it.', 'Alan Kay'],
+    ['Simplicity is the ultimate sophistication.', 'Leonardo da Vinci'],
+    ['Stay hungry, stay foolish.', 'Stewart Brand'],
+    ['What gets measured gets managed.', 'Peter Drucker'],
+    ['If you want to go fast, go alone. If you want to go far, go together.', 'Proverb'],
+    ['Done is better than perfect.', 'Sheryl Sandberg'],
+    ['Weeks of coding can save you hours of planning.', 'Unknown'],
+    ['First, solve the problem. Then, write the code.', 'John Johnson'],
+  ];
+  const SIZES: Record<string, [number, number]> = { square: [1080, 1080], portrait: [1080, 1350], wide: [1200, 630] };
+  const FONTS: Record<string, string> = {
     serif: "'Playfair Display', Georgia, serif",
-    sans: "'Geist', 'Sora Fallback', 'Geist', 'IBM Plex Sans Fallback', sans-serif",
-    mono: "'Geist Mono', 'JetBrains Mono Fallback', monospace",
+    sans: "'Geist', system-ui, sans-serif",
+    mono: "'Geist Mono', ui-monospace, monospace",
   };
+  const INK = '#0d1626', PAPER = '#f3f1ea', CHALK = '#e9ece6', CORAL = '#ff6f4f', CYAN = '#7fd3e6';
 
-  let state = {
-    bgIndex: 0,
-    overlay: 'dark',
-    font: 'serif',
-    align: 'center',
+  type S = { style: string; theme: string; overlay: string; font: string; align: string; size: string; photo: string; quote: string; author: string };
+  const def: S = { style: 'classic', theme: 'photo', overlay: 'dark', font: 'serif', align: 'center', size: 'square', photo: PHOTOS[0], quote: '', author: '' };
+  let st: S = { ...def };
+  try { Object.assign(st, JSON.parse(localStorage.getItem('qs-state') || '{}')); } catch (e) {}
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const cv = $('qs-canvas') as HTMLCanvasElement, cx = cv.getContext('2d')!;
+  const qIn = $('qs-quote') as HTMLTextAreaElement, aIn = $('qs-author') as HTMLInputElement;
+  const status = $('qs-status');
+  if (st.quote) qIn.value = st.quote;
+  if (st.author !== '') aIn.value = st.author;
+
+  const url = (id: string, w: number) => `https://images.unsplash.com/${id}?w=${w}&fit=crop&q=80`;
+  const imgCache = new Map<string, HTMLImageElement | null>();
+  const loadImg = (id: string) => new Promise<HTMLImageElement | null>((res) => {
+    if (imgCache.has(id)) return res(imgCache.get(id)!);
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { imgCache.set(id, im); res(im); };
+    im.onerror = () => { imgCache.set(id, null); res(null); };
+    im.src = url(id, 1400);
+  });
+
+  // thumbnails
+  const thumbs = $('qs-thumbs');
+  let shown = PHOTOS.slice(0, 12);
+  const renderThumbs = () => {
+    thumbs.innerHTML = shown.map((id) => `<button type="button" class="th${id === st.photo ? ' on' : ''}" data-id="${id}" style="background-image:url(${url(id, 160)})" aria-label="Use photo"></button>`).join('')
+      + (shown.length < PHOTOS.length ? '<button type="button" class="th more" data-more="1">+ more</button>' : '');
   };
+  thumbs.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+    if (b.dataset.more) { shown = PHOTOS; renderThumbs(); return; }
+    st.photo = b.dataset.id!; st.theme = 'photo'; sync(); render();
+  });
 
-  // DOM refs
-  const bgEl = document.getElementById('qg-bg');
-  const overlayEl = document.getElementById('qg-overlay');
-  const quoteEl = document.getElementById('qg-quote');
-  const authorEl = document.getElementById('qg-author');
-  const preview = document.getElementById('qg-preview');
-  const canvas = document.getElementById('qg-canvas');
-  const ctx = canvas.getContext('2d');
-
-  // Background thumbnails
-  const bgGrid = document.getElementById('qg-bg-grid');
-
-  function renderThumbs() {
-    bgGrid.innerHTML = '';
-    backgrounds.forEach((bg, i) => {
-      const thumb = document.createElement('button');
-      thumb.className = 'qg-bg-thumb' + (i === state.bgIndex ? ' qg-bg-thumb--active' : '');
-      thumb.style.backgroundImage = `url(${bg.thumb})`;
-      thumb.addEventListener('click', () => selectBg(i));
-      bgGrid.appendChild(thumb);
+  // segmented controls
+  document.querySelectorAll<HTMLElement>('.seg').forEach((g) => {
+    g.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+      (st as any)[g.dataset.key!] = b.dataset.v; sync(); render();
     });
-  }
-
-  renderThumbs();
-
-  function selectBg(i) {
-    state.bgIndex = i;
-    bgEl.style.backgroundImage = `url(${backgrounds[i].url})`;
-    bgGrid.querySelectorAll('.qg-bg-thumb').forEach((t, j) =>
-      t.classList.toggle('qg-bg-thumb--active', j === i)
-    );
-  }
-
-  // Load more backgrounds
-  document.getElementById('qg-load-more').addEventListener('click', () => {
-    const remaining = unsplashIds.filter(id => !backgrounds.some(b => b.id === id));
-    if (remaining.length === 0) {
-      // All exhausted - generate picsum randoms
-      for (let i = 0; i < 8; i++) {
-        const seed = Date.now() + i;
-        backgrounds.push({
-          url: `https://picsum.photos/seed/${seed}/800/800`,
-          thumb: `https://picsum.photos/seed/${seed}/120/120`,
-          id: 'picsum-' + seed,
-        });
-      }
-    } else {
-      const next = shuffle(remaining).slice(0, 8);
-      next.forEach(id => {
-        backgrounds.push({ url: unsplashUrl(id, 800), thumb: unsplashUrl(id, 120), id });
-      });
-    }
+  });
+  const sync = () => {
+    document.querySelectorAll<HTMLElement>('.seg').forEach((g) => {
+      const v = (st as any)[g.dataset.key!];
+      g.querySelectorAll<HTMLButtonElement>('button').forEach((b) => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.setAttribute('role', 'radio'); });
+    });
+    thumbs.style.display = st.theme === 'photo' ? '' : 'none';
+    ($('qs-overlay-f') as HTMLElement).style.display = st.theme === 'photo' ? '' : 'none';
+    ($('qs-align-f') as HTMLElement).classList.toggle('dis', st.style === 'terminal');
     renderThumbs();
-    // Select the first new one
-    selectBg(backgrounds.length - 8);
-  });
+    st.quote = qIn.value; st.author = aIn.value;
+    try { localStorage.setItem('qs-state', JSON.stringify(st)); } catch (e) {}
+  };
 
-  function setOverlay(type) {
-    state.overlay = type;
-    const map = {
-      dark: 'rgba(0,0,0,0.55)',
-      light: 'rgba(255,255,255,0.45)',
-      gradient: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.1) 60%, transparent 100%)',
-      none: 'transparent',
-    };
-    overlayEl.style.background = map[type] || map.dark;
+  const wrap = (t: string, max: number) => {
+    const out: string[] = [];
+    for (const para of t.split(/\n/)) {
+      let line = '';
+      for (const w of para.split(/\s+/).filter(Boolean)) {
+        const test = line ? line + ' ' + w : w;
+        if (cx.measureText(test).width > max && line) { out.push(line); line = w; } else line = test;
+      }
+      out.push(line);
+    }
+    return out;
+  };
+  const rr = (x: number, y: number, w: number, h: number, r: number) => { cx.beginPath(); cx.roundRect(x, y, w, h, r); };
 
-    // Adjust text color
-    const isLight = type === 'light';
-    preview.style.setProperty('--qg-text', isLight ? '#111' : '#fff');
-    preview.style.setProperty('--qg-text-sub', isLight ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.7)');
-    preview.style.setProperty('--qg-divider', isLight ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.3)');
-  }
+  let token = 0;
+  const render = async () => {
+    const my = ++token;
+    const [W, H] = SIZES[st.size] || SIZES.square;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const u = st.size === 'wide' ? 0.92 : Math.min(W, H) / 1080;
+    let light = false, img: HTMLImageElement | null = null;
+    if (st.theme === 'photo') { status.textContent = 'loading photo…'; img = await loadImg(st.photo); if (my !== token) return; }
+    await document.fonts.load(`600 40px ${FONTS[st.font]}`).catch(() => {});
+    if (my !== token) return;
 
-  function setFont(font) {
-    state.font = font;
-    quoteEl.style.fontFamily = fontMap[font];
-    authorEl.style.fontFamily = font === 'serif' ? fontMap.sans : fontMap[font];
-  }
+    // background
+    const t = st.theme === 'photo' && !img ? 'ink' : st.theme;
+    if (t === 'photo' && img) {
+      const sc = Math.max(W / img.width, H / img.height), iw = img.width * sc, ih = img.height * sc;
+      cx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
+      if (st.overlay === 'dark') { cx.fillStyle = 'rgba(8,12,20,.55)'; cx.fillRect(0, 0, W, H); }
+      else if (st.overlay === 'light') { cx.fillStyle = 'rgba(243,241,234,.62)'; cx.fillRect(0, 0, W, H); light = true; }
+      else if (st.overlay === 'fade') { const g = cx.createLinearGradient(0, H, 0, 0); g.addColorStop(0, 'rgba(8,12,20,.85)'); g.addColorStop(.65, 'rgba(8,12,20,.25)'); g.addColorStop(1, 'rgba(8,12,20,.05)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+    } else if (t === 'paper') { cx.fillStyle = PAPER; cx.fillRect(0, 0, W, H); light = true; }
+    else if (t === 'dusk') { const g = cx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0d1626'); g.addColorStop(1, '#1f4f63'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+    else if (t === 'coral') { const g = cx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#ff7a55'); g.addColorStop(1, '#c23a22'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+    else {
+      cx.fillStyle = INK; cx.fillRect(0, 0, W, H);
+      if (t === 'grid') { const gs = 36 * u; for (let y = gs / 2; y < H; y += gs) for (let x = gs / 2; x < W; x += gs) { cx.fillStyle = 'rgba(147,160,180,.22)'; cx.fillRect(x - u, y - u, 2 * u, 2 * u); } }
+    }
+    const fg = light ? '#141820' : CHALK, sub = light ? 'rgba(20,24,32,.62)' : 'rgba(233,236,230,.72)';
+    const acc = t === 'coral' ? '#141820' : light ? '#d9482a' : CORAL;
+    const quote = qIn.value.trim() || 'Your quote here.';
+    const author = aIn.value.trim();
 
-  function setAlign(align) {
-    state.align = align;
-    const content = preview.querySelector('.qg-preview__content');
-    content.style.textAlign = align;
-    content.style.alignItems = align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start';
-  }
+    if (st.style === 'terminal') {
+      const pad = 72 * u, ww = W - pad * 2;
+      cx.font = `500 ${30 * u}px 'Geist Mono', monospace`;
+      let fs = 44 * u, lines: string[] = [];
+      for (; fs > 18 * u; fs -= 2 * u) { cx.font = `500 ${fs}px 'Geist Mono', monospace`; lines = wrap(`"${quote}"`, ww - 96 * u); if (lines.length * fs * 1.5 + 240 * u < H - pad * 2) break; }
+      const lh = fs * 1.5, bodyH = 64 * u + lh * (lines.length + 1) + (author ? lh * 1.2 : 0) + lh + 48 * u, wh = Math.min(H - pad * 2, bodyH + 56 * u);
+      const wx = pad, wy = (H - wh) / 2;
+      cx.save(); cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 50 * u; cx.shadowOffsetY = 20 * u;
+      cx.fillStyle = light ? 'rgba(251,250,246,.96)' : 'rgba(13,22,38,.92)'; rr(wx, wy, ww, wh, 18 * u); cx.fill(); cx.restore();
+      cx.strokeStyle = light ? 'rgba(20,24,32,.15)' : 'rgba(233,236,230,.14)'; cx.lineWidth = 2 * u; rr(wx, wy, ww, wh, 18 * u); cx.stroke();
+      cx.fillStyle = light ? 'rgba(20,24,32,.06)' : 'rgba(233,236,230,.05)'; rr(wx, wy, ww, 56 * u, 18 * u); cx.fill();
+      ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { cx.fillStyle = c; cx.beginPath(); cx.arc(wx + 32 * u + i * 26 * u, wy + 28 * u, 7 * u, 0, 7); cx.fill(); });
+      cx.fillStyle = sub; cx.font = `400 ${20 * u}px 'Geist Mono', monospace`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('quote.sh', wx + ww / 2, wy + 28 * u);
+      cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+      let y = wy + 56 * u + 64 * u; const x = wx + 48 * u;
+      cx.font = `500 ${fs}px 'Geist Mono', monospace`;
+      cx.fillStyle = acc; cx.fillText('$', x, y); cx.fillStyle = fg; cx.fillText(' echo', x + cx.measureText('$').width, y); y += lh;
+      cx.fillStyle = light ? '#1f7a92' : CYAN; lines.forEach((l) => { cx.fillText(l, x, y); y += lh; });
+      if (author) { y += lh * .2; cx.fillStyle = sub; cx.fillText(`# ${author}`, x, y); y += lh; }
+      cx.fillStyle = acc; cx.fillText('$', x, y); cx.fillStyle = fg; cx.fillRect(x + cx.measureText('$ ').width, y - fs * .8, fs * .55, fs * .95);
+    } else {
+      const pad = (st.size === 'wide' ? 90 : 110) * u, maxW = W - pad * 2;
+      let fs = 76 * u, lines: string[] = [];
+      for (; fs > 22 * u; fs -= 2 * u) { cx.font = `600 ${fs}px ${FONTS[st.font]}`; lines = wrap(quote, maxW); if (lines.length * fs * 1.28 < H * (st.size === 'wide' ? .52 : .56)) break; }
+      const lh = fs * 1.28, mark = 150 * u, gap = 44 * u, authH = author ? 34 * u + gap : 0;
+      const total = mark * .55 + lines.length * lh + authH;
+      let y = (H - total) / 2;
+      const ax = st.align === 'center' ? W / 2 : st.align === 'right' ? W - pad : pad;
+      cx.textAlign = st.align as CanvasTextAlign; cx.textBaseline = 'alphabetic';
+      cx.fillStyle = acc; cx.font = `600 ${mark}px 'Playfair Display', Georgia, serif`; cx.fillText('“', ax, y + mark * .62); y += mark * .55;
+      cx.fillStyle = fg; cx.font = `600 ${fs}px ${FONTS[st.font]}`;
+      lines.forEach((l) => { y += lh; cx.fillText(l, ax, y - lh * .22); });
+      if (author) {
+        y += gap; const dw = 56 * u, dx = st.align === 'center' ? W / 2 - dw / 2 : st.align === 'right' ? W - pad - dw : pad;
+        cx.fillStyle = acc; cx.fillRect(dx, y - 30 * u, dw, 3 * u);
+        cx.fillStyle = sub; cx.font = `500 ${30 * u}px ${st.font === 'mono' ? FONTS.mono : FONTS.sans}`; cx.fillText(author, ax, y + 16 * u);
+      }
+    }
+    status.textContent = `${W}×${H} · ${st.style} · ${st.theme === 'photo' && !img ? 'photo failed, using ink' : t} · ready`;
+  };
 
-  // Pill button wiring
-  function wirePills(containerId, callback) {
-    const container = document.getElementById(containerId);
-    container.querySelectorAll('.qg-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        container.querySelectorAll('.qg-pill').forEach(b => b.classList.remove('qg-pill--active'));
-        btn.classList.add('qg-pill--active');
-        const val = btn.dataset.overlay || btn.dataset.font || btn.dataset.align;
-        callback(val);
-      });
-    });
-  }
+  let deb = 0;
+  const onType = () => { clearTimeout(deb); deb = window.setTimeout(() => { sync(); render(); }, 120); };
+  qIn.addEventListener('input', onType); aIn.addEventListener('input', onType);
 
-  wirePills('qg-overlay-options', setOverlay);
-  wirePills('qg-font-options', setFont);
-  wirePills('qg-align-options', setAlign);
-
-  // Shuffle - pick a random different background
-  document.getElementById('qg-shuffle').addEventListener('click', () => {
-    let next;
-    do {
-      next = Math.floor(Math.random() * backgrounds.length);
-    } while (next === state.bgIndex && backgrounds.length > 1);
-    selectBg(next);
-  });
-
-  // Download via canvas
-  document.getElementById('qg-download').addEventListener('click', async () => {
-    const btn = document.getElementById('qg-download');
-    btn.textContent = 'Generating...';
-    btn.disabled = true;
-
+  const randQuote = () => { let q; do { q = QUOTES[Math.floor(Math.random() * QUOTES.length)]; } while (q[0] === qIn.value && QUOTES.length > 1); qIn.value = q[0]; aIn.value = q[1]; sync(); render(); };
+  const shuffleBg = () => {
+    if (st.theme === 'photo') { let p; do { p = PHOTOS[Math.floor(Math.random() * PHOTOS.length)]; } while (p === st.photo); st.photo = p; if (!shown.includes(p)) shown = PHOTOS; }
+    else { const ts = ['ink', 'paper', 'grid', 'dusk', 'coral'].filter((x) => x !== st.theme); st.theme = ts[Math.floor(Math.random() * ts.length)]; }
+    sync(); render();
+  };
+  const blob = () => new Promise<Blob | null>((r) => cv.toBlob((b) => r(b), 'image/png'));
+  const download = async () => {
     try {
-      const bg = backgrounds[state.bgIndex];
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-        img.src = bg.id.startsWith('picsum-')
-          ? bg.url.replace('/800/800', '/1200/1200')
-          : unsplashUrl(bg.id, 1200);
-      });
-
-      // Draw background (cover)
-      const scale = Math.max(1080 / img.width, 1080 / img.height);
-      const w = img.width * scale;
-      const h = img.height * scale;
-      ctx.drawImage(img, (1080 - w) / 2, (1080 - h) / 2, w, h);
-
-      // Overlay
-      if (state.overlay === 'dark') {
-        ctx.fillStyle = 'rgba(0,0,0,0.55)';
-        ctx.fillRect(0, 0, 1080, 1080);
-      } else if (state.overlay === 'light') {
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        ctx.fillRect(0, 0, 1080, 1080);
-      } else if (state.overlay === 'gradient') {
-        const grad = ctx.createLinearGradient(0, 1080, 0, 0);
-        grad.addColorStop(0, 'rgba(0,0,0,0.8)');
-        grad.addColorStop(0.6, 'rgba(0,0,0,0.1)');
-        grad.addColorStop(1, 'transparent');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 1080, 1080);
-      }
-
-      // Text settings
-      const isLight = state.overlay === 'light';
-      const textColor = isLight ? '#111' : '#fff';
-      const subColor = isLight ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.7)';
-      const divColor = isLight ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.3)';
-
-      const fontFamilyQuote = state.font === 'serif' ? 'Playfair Display, Georgia, serif'
-        : state.font === 'mono' ? 'JetBrains Mono, monospace'
-        : 'Sora, sans-serif';
-      const fontFamilyAuthor = state.font === 'serif' ? 'Sora, sans-serif' : fontFamilyQuote;
-
-      ctx.textAlign = state.align;
-      const xPos = state.align === 'center' ? 540 : state.align === 'right' ? 980 : 100;
-      const maxW = 880;
-
-      // Quote text
-      ctx.fillStyle = textColor;
-      ctx.font = `700 48px ${fontFamilyQuote}`;
-      const quoteText = quoteEl.innerText || 'Your quote here';
-      const lines = wrapText(ctx, quoteText, maxW);
-      const lineHeight = 68;
-      const totalTextH = lines.length * lineHeight + 100;
-      let startY = (1080 - totalTextH) / 2;
-
-      lines.forEach((line, i) => {
-        ctx.fillText(line, xPos, startY + i * lineHeight);
-      });
-
-      // Divider
-      const divY = startY + lines.length * lineHeight + 30;
-      ctx.strokeStyle = divColor;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      if (state.align === 'center') {
-        ctx.moveTo(490, divY);
-        ctx.lineTo(590, divY);
-      } else if (state.align === 'left') {
-        ctx.moveTo(100, divY);
-        ctx.lineTo(200, divY);
-      } else {
-        ctx.moveTo(880, divY);
-        ctx.lineTo(980, divY);
-      }
-      ctx.stroke();
-
-      // Author
-      ctx.fillStyle = subColor;
-      ctx.font = `400 28px ${fontFamilyAuthor}`;
-      const authorText = authorEl.innerText || '';
-      if (authorText) {
-        ctx.fillText(authorText, xPos, divY + 50);
-      }
-
-      // Download
-      const link = document.createElement('a');
-      link.download = 'quote-' + Date.now() + '.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    } catch (e) {
-      console.error('Download failed:', e);
-      alert('Could not generate image. Try a different background.');
-    }
-
-    btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download PNG';
-    btn.disabled = false;
+      const b = await blob(); if (!b) throw new Error('empty');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `quote-${st.size}-${Date.now()}.png`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000); status.textContent = '✓ downloaded';
+    } catch (e) { status.textContent = 'download failed: this photo blocks export, try another'; }
+  };
+  const copy = async () => {
+    try { const b = await blob(); if (!b || !('ClipboardItem' in window)) throw 0; await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); status.textContent = '✓ copied to clipboard'; }
+    catch (e) { status.textContent = 'copy not supported here, use download'; }
+  };
+  $('qs-rand').addEventListener('click', randQuote);
+  $('qs-shuf').addEventListener('click', shuffleBg);
+  $('qs-dl').addEventListener('click', download);
+  $('qs-copy').addEventListener('click', copy);
+  addEventListener('keydown', (e) => {
+    const tg = (document.activeElement?.tagName || '');
+    if (tg === 'INPUT' || tg === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'q') randQuote(); else if (k === 's') shuffleBg(); else if (k === 'd') download();
   });
 
-  function wrapText(ctx, text, maxWidth) {
-    const words = text.split(' ');
-    const lines = [];
-    let currentLine = '';
-    for (const word of words) {
-      const test = currentLine ? currentLine + ' ' + word : word;
-      if (ctx.measureText(test).width > maxWidth && currentLine) {
-        lines.push(currentLine);
-        currentLine = word;
-      } else {
-        currentLine = test;
-      }
-    }
-    if (currentLine) lines.push(currentLine);
-    return lines;
-  }
-
-  // Initialize
-  selectBg(0);
-  setOverlay('dark');
-  setFont('serif');
-})();
+  sync(); render();
 </script>
 
 <style>
-  /* ── Grain ── */
-  .qg-grain {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: none;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 180px;
-  }
-
-  /* ── Shell ── */
-  .qg {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 0 24px 80px;
-  }
-
-  /* ── Hero ── */
-  .qg-hero {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 56px 0 48px;
-    gap: 32px;
-  }
-
-  .qg-hero__title {
-    font-family: 'Geist', 'Sora Fallback', 'Geist', 'IBM Plex Sans Fallback', sans-serif;
-    font-weight: 700;
-    font-size: clamp(40px, 8vw, 72px);
-    line-height: 1;
-    margin: 0 0 16px;
-    letter-spacing: -0.03em;
-  }
-
-  .qg-hero__accent {
-    display: inline-block;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 70%, #000) 0%, color-mix(in srgb, var(--cy) 50%, #000) 100%);
-    background-size: 200% 200%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: qgShimmer 6s ease infinite;
-  }
-
-  @keyframes qgShimmer {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-  }
-
-  .qg-hero__sub {
-    font-size: var(--body);
-    color: var(--element2);
-    margin: 0;
-    max-width: 340px;
-  }
-
-  /* Geometric accent */
-  .qg-hero__geo {
-    position: relative;
-    width: 120px;
-    height: 120px;
-    flex-shrink: 0;
-  }
-
-  .qg-geo__ring {
-    position: absolute;
-    inset: 0;
-    border: 1.5px solid var(--element4);
-    border-radius: 50%;
-    animation: qgRingSpin 20s linear infinite;
-  }
-
-  @keyframes qgRingSpin { to { transform: rotate(360deg); } }
-
-  .qg-geo__dot {
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--primary-color);
-  }
-
-  .qg-geo__dot--1 { top: 8px; left: 56px; }
-  .qg-geo__dot--2 { bottom: 16px; right: 12px; background: var(--secondary-color); }
-
-  .qg-geo__quotes {
-    position: absolute;
-    width: 48px;
-    height: 48px;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: var(--element3);
-  }
-
-  /* ── Workspace ── */
-  .qg-workspace {
-    display: grid;
-    grid-template-columns: 1fr 280px;
-    gap: 32px;
-    align-items: start;
-    border-top: 1px solid var(--element4);
-    padding-top: 48px;
-  }
-
-  /* ── Preview card ── */
-  .qg-canvas-wrap {
-    position: relative;
-  }
-
-  .qg-preview {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 12px;
-    overflow: hidden;
-    background: #1a1a1a;
-    --qg-text: #fff;
-    --qg-text-sub: rgba(255,255,255,0.7);
-    --qg-divider: rgba(255,255,255,0.3);
-    box-shadow: 0 24px 48px -12px rgba(0,0,0,0.3);
-    transition: box-shadow 0.3s ease;
-  }
-
-  .qg-preview:hover {
-    box-shadow: 0 32px 64px -16px rgba(0,0,0,0.4);
-  }
-
-  .qg-preview__bg {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    transition: background-image 0.5s ease;
-  }
-
-  .qg-preview__overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.55);
-    transition: background 0.4s ease;
-  }
-
-  .qg-preview__content {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 48px;
-    z-index: 1;
-    gap: 0;
-  }
-
-  .qg-preview__quote {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(18px, 3.5vw, 28px);
-    font-weight: 700;
-    line-height: 1.45;
-    color: var(--qg-text);
-    outline: none;
-    cursor: text;
-    min-height: 1.4em;
-    max-width: 100%;
-    transition: color 0.3s;
-    word-break: break-word;
-  }
-
-  .qg-preview__quote:empty::before {
-    content: 'Type your quote...';
-    opacity: 0.4;
-  }
-
-  .qg-preview__divider {
-    width: 48px;
-    height: 1.5px;
-    background: var(--qg-divider);
-    margin: 20px 0;
-    transition: background 0.3s;
-  }
-
-  .qg-preview__author {
-    font-family: 'Geist', 'Sora Fallback', 'Geist', 'IBM Plex Sans Fallback', sans-serif;
-    font-size: clamp(12px, 2vw, 15px);
-    font-weight: 300;
-    color: var(--qg-text-sub);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    outline: none;
-    cursor: text;
-    min-height: 1.2em;
-    transition: color 0.3s;
-  }
-
-  .qg-preview__author:empty::before {
-    content: 'Author name';
-    opacity: 0.4;
-  }
-
-  /* ── Controls ── */
-  .qg-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  .qg-ctrl-group {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .qg-ctrl-label {
-    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--element3);
-  }
-
-  /* BG thumbnails */
-  .qg-bg-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-
-  .qg-bg-thumb {
-    aspect-ratio: 4 / 3;
-    border: none;
-    border-radius: 6px;
-    background-size: cover;
-    background-position: center;
-    cursor: pointer;
-    position: relative;
-    transition: transform 0.2s, box-shadow 0.2s;
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    min-height: 48px;
-  }
-
-  .qg-bg-thumb:hover {
-    transform: scale(1.08);
-  }
-
-  .qg-bg-thumb--active {
-    outline-color: var(--primary-color);
-  }
-
-  .qg-load-more {
-    width: 100%;
-    padding: 8px;
-    border: 1px dashed var(--element4);
-    border-radius: 6px;
-    background: transparent;
-    color: var(--element3);
-    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 11px;
-    cursor: pointer;
-    transition: all 0.2s;
-    letter-spacing: 0.03em;
-  }
-
-  .qg-load-more:hover {
-    border-color: var(--element3);
-    color: var(--element1);
-    background: var(--surface2);
-  }
-
-  /* Pill buttons */
-  .qg-pill {
-    padding: 6px 14px;
-    border: 1px solid var(--element4);
-    border-radius: 100px;
-    background: transparent;
-    color: var(--element2);
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: inherit;
-  }
-
-  .qg-pill--icon {
-    padding: 6px 10px;
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .qg-pill:hover {
-    border-color: var(--element3);
-    color: var(--element1);
-  }
-
-  .qg-pill--active {
-    background: var(--element1);
-    color: var(--surface1);
-    border-color: var(--element1);
-  }
-
-  .qg-overlay-options,
-  .qg-font-options,
-  .qg-align-options {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  /* Action buttons */
-  .qg-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 8px;
-    flex-direction: column;
-  }
-
-  .qg-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 20px;
-    border-radius: 8px;
-    border: none;
-    cursor: pointer;
-    font-family: 'Geist', 'Sora Fallback', 'Geist', 'IBM Plex Sans Fallback', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .qg-btn--primary {
-    background: var(--element1);
-    color: var(--surface1);
-  }
-
-  .qg-btn--primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px -6px var(--card-shadow-color);
-  }
-
-  .qg-btn--secondary {
-    background: var(--surface2);
-    color: var(--element1);
-    border: 1px solid var(--element4);
-  }
-
-  .qg-btn--secondary:hover {
-    border-color: var(--element3);
-  }
-
-  .qg-btn:disabled {
-    opacity: 0.6;
-    cursor: wait;
-  }
-
-  /* ── Samples ── */
-  .qg-samples {
-    margin-top: 72px;
-    border-top: 1px solid var(--element4);
-    padding-top: 48px;
-  }
-
-  .qg-samples__title {
-    font-family: 'Geist', 'Sora Fallback', 'Geist', 'IBM Plex Sans Fallback', sans-serif;
-    font-size: var(--h2);
-    font-weight: 100;
-    text-transform: uppercase;
-    margin: 0 0 8px;
-  }
-
-  .qg-samples__sub {
-    color: var(--element2);
-    margin: 0 0 32px;
-  }
-
-  .qg-samples__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
-
-  .qg-sample__card {
-    position: relative;
-    aspect-ratio: 1;
-    border-radius: 10px;
-    overflow: hidden;
-    background-size: cover;
-    background-position: center;
-  }
-
-  .qg-sample__overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-  }
-
-  .qg-sample__text {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 24px;
-    color: #fff;
-    z-index: 1;
-  }
-
-  .qg-sample__text p {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(14px, 2vw, 18px);
-    font-weight: 700;
-    line-height: 1.45;
-    margin: 0 0 12px;
-  }
-
-  .qg-sample__text span {
-    font-family: 'Geist', 'Sora Fallback', sans-serif;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    opacity: 0.7;
-  }
-
-  /* ── Responsive ── */
-  @media (max-width: 768px) {
-    .qg-workspace {
-      grid-template-columns: 1fr;
-    }
-
-    .qg-controls {
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .qg-ctrl-group {
-      flex: 1 1 calc(50% - 8px);
-      min-width: 140px;
-    }
-
-    .qg-actions {
-      flex-direction: row;
-      flex: 1 1 100%;
-    }
-
-    .qg-actions .qg-btn {
-      flex: 1;
-    }
-
-    .qg-hero__geo {
-      display: none;
-    }
-
-    .qg-samples__grid {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .qg-samples__grid .qg-sample:last-child {
-      display: none;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .qg {
-      padding: 0 16px 60px;
-    }
-
-    .qg-hero {
-      padding: 32px 0 24px;
-    }
-
-    .qg-preview__content {
-      padding: 28px;
-    }
-
-    .qg-bg-grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
-
-    .qg-samples__grid {
-      grid-template-columns: 1fr;
-    }
-
-    .qg-samples__grid .qg-sample:last-child {
-      display: block;
-    }
-
-    .qg-actions {
-      flex-direction: column;
-    }
+  .qs { width: min(1180px, 94vw); margin-inline: calc(50% - min(590px, 47vw)); }
+  .qs__cmd { font: 13px var(--font-mono); color: var(--dim); margin: 0 0 18px; }
+  .qs__cmd::before { content: '$ '; color: var(--acc); }
+  h1 { font-size: clamp(38px, 6vw, 68px); margin: 0; }
+  .qs__lede { color: var(--dim); font-size: 18px; max-width: 58ch; margin: 16px 0 0; }
+
+  .qs__ws { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 28px; margin-top: clamp(32px, 5vw, 56px); align-items: start; }
+  .qs__cfg { background: var(--bg2); border: 1px solid var(--faint); border-radius: 12px; padding: 0 20px 20px; }
+  .qs__tabs { display: flex; gap: 2px; margin: 0 -20px 18px; border-bottom: 1px solid var(--faint); font: 12px var(--font-mono); }
+  .qs__tabs span { padding: 11px 16px; color: var(--dim); }
+  .qs__tabs span.on { color: var(--ink); box-shadow: inset 0 2px 0 var(--acc); background: var(--bg); border-radius: 12px 0 0 0; }
+
+  .f { margin-bottom: 16px; }
+  .f label, .f .lb { display: block; font: 12px var(--font-mono); color: var(--dim); margin-bottom: 7px; }
+  .f label::before, .f .lb::before { content: '--'; color: var(--acc); margin-right: 4px; }
+  textarea, input { width: 100%; font: 16px/1.5 var(--font-sans); color: var(--ink); background: var(--bg); border: 1px solid var(--faint); border-radius: 8px; padding: 10px 12px; resize: vertical; }
+  textarea:focus, input:focus { outline: 2px solid color-mix(in srgb, var(--acc) 60%, transparent); outline-offset: 0; border-color: transparent; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .dis { opacity: .4; pointer-events: none; }
+
+  .seg { display: flex; gap: 2px; padding: 3px; background: var(--bg); border: 1px solid var(--faint); border-radius: 8px; }
+  .seg--wrap { flex-wrap: wrap; }
+  .seg button { flex: 1 1 auto; font: 13px var(--font-mono); color: var(--dim); background: none; border: 0; border-radius: 6px; padding: 8px 8px; min-height: 36px; cursor: pointer; white-space: nowrap; }
+  .seg button small { font-size: 10px; opacity: .7; }
+  .seg button:hover { color: var(--ink); }
+  .seg button.on { background: var(--bg2); color: var(--acc); box-shadow: 0 0 0 1px var(--faint); }
+  .seg button:focus-visible, .btn:focus-visible, .thumbs :global(.th:focus-visible) { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+  .thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .thumbs :global(.th) { aspect-ratio: 1; border-radius: 6px; border: 2px solid transparent; background: var(--faint) center/cover; cursor: pointer; padding: 0; }
+  .thumbs :global(.th.on) { border-color: var(--acc); }
+  .thumbs :global(.th.more) { font: 11px var(--font-mono); color: var(--dim); background: var(--bg); border: 1px dashed var(--faint); }
+
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { flex: 1; font: 14px var(--font-mono); min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--faint); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .btn:hover { border-color: var(--acc); }
+  .btn.p { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .qs__out { position: sticky; top: 72px; }
+  .qs__stage { background: var(--bg2); border: 1px solid var(--faint); border-radius: 12px; padding: clamp(14px, 2.4vw, 28px); display: grid; place-items: center; min-height: 320px; }
+  .qs__stage canvas { width: auto; height: auto; max-width: 100%; max-height: 68vh; border-radius: 6px; box-shadow: 0 20px 50px -24px rgba(0, 0, 0, .5); }
+  .qs__bar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 12px var(--font-mono); color: var(--dim); padding: 10px 4px 12px; }
+  .qs__keys kbd { font: 11px var(--font-mono); border: 1px solid var(--faint); border-radius: 4px; padding: 1px 5px; margin: 0 2px 0 8px; color: var(--ink); }
+
+  @media (max-width: 860px) {
+    .qs__ws { grid-template-columns: minmax(0, 1fr); }
+    .qs__out { position: static; order: -1; }
+    .qs__keys { display: none; }
   }
 </style>
