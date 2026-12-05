@@ -1,772 +1,383 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
 import SEO from '../components/SEO.astro';
 import { getCollection } from 'astro:content';
-import { formatDate } from '../utils/blog';
 
-const allBlogPosts = await getCollection('blog', ({ data }) => data.published === true);
-const sorted = allBlogPosts.sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-);
-const featured = sorted[0];
-const recentPosts = sorted.slice(1, 6);
+const all = await getCollection('blog', ({ data }) => data.published === true);
+const posts = all.sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()).slice(0, 6);
+const fmt = (d: string | Date) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
 
-const allHacks = await getCollection('hacks', ({ data }) => data.published === true);
-const hackCategories = ['react', 'neovim', 'philosophy', 'microfrontend', 'software-philosophy'];
-const hackCounts = Object.fromEntries(
-  hackCategories.map((c) => [c, allHacks.filter((h) => h.data.path?.startsWith(`/hacks/${c}/`)).length])
-);
+const duties=[
+ ['team/cx','Running','hot','A lean team. My job is to remove whatever slows it down, fast.'],
+ ['voice-ai','Shipping','','New architectures for TTS, STT and S2S models on Plivo CX.'],
+ ['infra','Owned','','I own the infra piece and pair with DevOps on it.'],
+ ['agent-tooling','Building','hot','Skills, hooks and CLIs that make coding agents ship faster.'],
+ ['bottlenecks','Draining','','Find the queue, delete the queue. Then find the next one.']];
+const steps=[
+ ['find','Find the bottleneck','Usually a wait, not a lack of effort: reviews, envs, approvals, context.'],
+ ['unblock','Unblock it today','The cheapest fix that works now beats the perfect one next quarter.'],
+ ['automate','Turn it into a tool','If it happened twice, an agent or a script should handle it the third time.'],
+ ['ship','Ship, then measure','Next sprint starts from a higher floor.']];
+const tools=[
+ ['go · cli','kron','Cron that tells you what happened: output capture, run history, failures.','https://krontab.xyz/'],
+ ['go · tui','hmx','Terminal mind maps in plain text. A Go port of h-m-m.','/blog/hmx-terminal-mind-maps/'],
+ ['tui · fork','taskwarrior-tui','Forked until it felt like Linear.','/blog/taskwarrior-tui-fork-linear-style/'],
+ ['hook','slack approvals','Approve Claude Code permission prompts from Slack with one hook.','/blog/claude-code-approvals-in-slack/'],
+ ['cli','clipssh','Send clipboard screenshots to remote SSH hosts.','https://github.com/samuellawrentz/clipssh'],
+ ['vscode','jira-commit-helper','Puts JIRA ids into commit messages for you.','https://marketplace.visualstudio.com/items?itemName=samuellawrentz.jira-commit-helper'],
+ ['npm','rc-json-editor','Lightweight, dependency-free JSON editor for React.','https://www.npmjs.com/package/rc-json-editor'],
+ ['npm','react-highlight-textbox','Highlight patterns inside a text input in real time.','https://www.npmjs.com/package/react-highlight-textbox']];
+const log=[
+ ['2026','Promoted to engineering manager','Leading the team, scaling impact past my own commits.','HEAD'],
+ ['2025','SDE-3','Led a full application overhaul built around AI.'],
+ ['2024','Senior / lead engineer','Ownership became the job.'],
+ ['2023','SDE-2 at Plivo','Senior UI engineer: features, performance, first taste of leading.'],
+ ['2022','Went deep on React','Event loop, rendering, the parts most people skip.'],
+ ['2021','SDE-1 at Contacto','Product engineering on Electron, React, Vue and Redux.'],
+ ['2020','Senior frontend developer','Shipped through the work-from-home years.'],
+ ['2019','Frontend developer at Plivo','Autonomy to build fast, high-performing pages.'],
+ ['2018','Moved to web','Single-page apps and dynamic web apps.'],
+ ['2017','Burning Glass','Intern in C and C++, then full-time SDE.','init']];
 
-const projects = [
-  { title: 'kron', what: 'Cron, but it actually tells you what happened. Output capture, run history, failure tracking.', link: 'https://krontab.xyz/', wide: true },
-  { title: 'clipssh', what: 'Send clipboard screenshots to remote SSH hosts.', link: 'https://github.com/samuellawrentz/clipssh' },
-  { title: 'jira-commit-helper', what: 'VSCode extension that puts JIRA ids into commits.', link: 'https://marketplace.visualstudio.com/items?itemName=samuellawrentz.jira-commit-helper' },
-  { title: 'quotes-generator', what: 'Browser image quote generator with Unsplash backgrounds.', link: '/projects/quotes-generator/' },
-  { title: 'react-highlight-textbox', what: 'Highlight patterns inside a text input in real time.', link: 'https://www.npmjs.com/package/react-highlight-textbox' },
-  { title: 'rc-json-editor', what: 'Lightweight, dependency-free JSON editor for React.', link: 'https://www.npmjs.com/package/rc-json-editor' },
-  { title: 'pasttenser', what: 'A tiny API that returns the past tense of any English verb.', link: '/projects/pasttenser/' },
-];
-
-const socials = [
-  { k: 'github', href: 'https://github.com/samuellawrentz', label: '@samuellawrentz' },
-  { k: 'linkedin', href: 'https://in.linkedin.com/in/samuel-lawrentz', label: 'samuel-lawrentz' },
-  { k: 'twitter', href: 'https://twitter.com/samuellawrentz', label: '@samuellawrentz' },
-  { k: 'codepen', href: 'https://codepen.io/samuellawrentz', label: 'samuellawrentz' },
-];
-
-const fileName = (p?: string) => `${(p ?? '').replace(/\/+$/, '').split('/').filter(Boolean).pop() ?? 'post'}.md`;
-
-// staggered reveal counter for the hero
-let r = 0;
-const next = () => r++;
+const months: [string, number][] = [['J',18],['F',16],['M',16],['A',12],['M',24],['J',16],['J',28],['A',24],['S',38],['O',52],['N',100],['D',16]];
+const hx = (s: string) => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(16).padStart(7, '0').slice(0, 7); };
+const title = 'Samuel Lawrentz - Engineering Manager, Plivo CX';
+const description = 'Samuel Lawrentz leads a lean team on Plivo CX shipping voice AI (STT, TTS, S2S), owns the infra, and builds tools that help agents ship faster.';
 ---
+<html lang="en" color-mode="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="icon" href="/favicon.ico" type="image/x-icon" />
+<script is:inline>
+(function () {
+  var stored = null; try { stored = localStorage.getItem('color-mode'); } catch (e) {}
+  var mode = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('color-mode', mode);
+})();
+</script>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="rMO053bV6tJQSyh3NrQxiw" async></script>
+<script is:inline>
+(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-MKMH3FD');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="alternate" type="application/rss+xml" title="Samuel Lawrentz" href="/rss.xml" />
+<SEO title={title} description={description} />
+<style is:global>
+/*
+VOICE: calm, dry, engineer-to-engineer. Few words, real facts, a little wit.
+IDEA: a tmux session watching a live sprint board. Windows instead of sections, a scope instead of a hero image.
+PICTURE: full-width live sprint board; tickets flow, blockers appear, a 'you' cursor clears them, shipped dots pile up.
+COLOUR and TYPE: deep ink #0d1626 / paper #f3f1ea, chalk ink, one coral accent, a cool cyan support. Geist + Geist Mono.
+LAYOUT: status-bar nav, headline over a full-bleed scope, then panes: duties table, sprint loop, tools ls, git log, writing.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f1ea,#0d1626);--bg2:light-dark(#e9e6dc,#121e33);--ink:light-dark(#141820,#e9ece6);
+--dim:light-dark(#5b6170,#93a0b4);--faint:light-dark(#c9c5b8,#25344d);--acc:light-dark(#d9482a,#ff6f4f);--cy:light-dark(#1f7a92,#7fd3e6);
+--mono:'Geist Mono',ui-monospace,Menlo,monospace}
+:root[color-mode=light]{color-scheme:light}:root[color-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(48px,7vw,104px) 0;border-top:1px solid var(--faint)}
+code,.m{font-family:var(--mono);font-size:.92em}
+/* tmux bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--faint)}
+.bar .wrap{display:flex;align-items:center;gap:10px;height:52px;font:13px var(--mono)}
+.sess{color:var(--bg);background:var(--ink);padding:3px 8px;border-radius:3px;flex:none}
+.wins{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.wins a{flex:none;text-decoration:none;color:var(--dim);padding:6px 8px;border-radius:4px}
+.wins a:hover,.wins a.on{color:var(--ink);background:var(--bg2)}
+.wins a.on::after{content:'*';color:var(--acc)}
+.kbtn{flex:none;font:inherit;color:var(--dim);background:none;border:1px solid var(--faint);border-radius:5px;padding:6px 10px;cursor:pointer;min-height:36px}
+.kbtn:hover{color:var(--ink);border-color:var(--dim)}
+/* hero */
+.hero{padding:clamp(40px,7vw,96px) 0 0}
+.who{font:14px var(--mono);color:var(--dim);margin:0 0 22px}
+.who b{color:var(--acc);font-weight:500}
+h1{font-size:clamp(38px,6.4vw,80px);line-height:1.02;letter-spacing:-.035em;font-weight:600;margin:0;max-width:15ch;text-wrap:balance;text-shadow:none}
+.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end;margin-top:28px}
+.lede p{margin:0;font-size:18px;color:var(--dim);max-width:56ch}
+.lede p strong{color:var(--ink);font-weight:500}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--faint);text-decoration:none;font-weight:500;font-size:15px}
+.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:hover{border-color:var(--acc)}
+.btn:focus-visible,.kbtn:focus-visible,.wins a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scope{position:relative;height:clamp(300px,38vw,440px);margin-top:clamp(36px,5vw,64px);border-top:1px solid var(--faint);border-bottom:1px solid var(--faint);background:var(--bg)}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%}
+.scope .cap{position:absolute;left:max(5vw,16px);bottom:12px;font:12px var(--mono);color:var(--dim)}
+.scope .cap2{position:absolute;right:max(5vw,16px);bottom:12px;font:12px var(--mono);color:var(--dim)}
+/* section heads */
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:34px;flex-wrap:wrap}
+h2{font-size:clamp(28px,3.4vw,42px);line-height:1.08;letter-spacing:-.025em;font-weight:600;margin:0;max-width:22ch;text-wrap:balance;text-shadow:none}
+.cmd{font:13px var(--mono);color:var(--dim)}
+.cmd::before{content:'$ ';color:var(--acc)}
+/* duties table */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:12px var(--mono);color:var(--dim);font-weight:400;padding:0 14px 10px 0;border-bottom:1px solid var(--faint)}
+td{padding:16px 14px 16px 0;border-bottom:1px solid var(--faint);vertical-align:top}
+td:first-child{font-family:var(--mono);font-size:14px;white-space:nowrap}
+.st{font:13px var(--mono);white-space:nowrap}
+.st::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cy);margin-right:8px;vertical-align:1px;box-shadow:0 0 0 3px color-mix(in srgb,var(--cy) 22%,transparent)}
+.st.hot::before{background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+td.d{color:var(--dim)}
+/* loop */
+.loop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:center}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{padding:18px 0;border-bottom:1px solid var(--faint);display:grid;grid-template-columns:92px 1fr;gap:12px}
+.steps li span{font:13px var(--mono);color:var(--acc);padding-top:2px}
+.steps li p{margin:0;color:var(--dim)}.steps li b{color:var(--ink);font-weight:500;display:block}
+.wr{background:var(--bg2);border-radius:14px;padding:clamp(20px,3vw,32px)}
+.wtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.big{font-size:clamp(52px,7vw,88px);font-weight:600;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums}
+.lbl{color:var(--dim);margin-top:6px}
+.src{font:12px var(--mono);color:var(--dim);text-decoration:none;border:1px solid var(--faint);border-radius:5px;padding:6px 9px;white-space:nowrap}.src:hover{color:var(--acc);border-color:var(--acc)}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0;padding:16px 0;border-block:1px solid var(--faint)}
+.kv b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}.kv span{font-size:13px;color:var(--dim)}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:140px}
+.months div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:6px}
+.months i{display:block;background:color-mix(in srgb,var(--cy) 45%,transparent);border-radius:4px 4px 2px 2px;transform-origin:bottom}
+.months .pk i{background:var(--acc)}
+.months span{font:11px var(--mono);color:var(--dim);text-align:center}.months .pk span{color:var(--acc)}
+.note{font:12px var(--mono);color:var(--dim);margin-top:10px}
+/* tools */
+.ls{font-family:var(--mono);font-size:14px}
+.ls a{display:grid;grid-template-columns:110px 190px minmax(0,1fr) 24px;gap:16px;padding:14px 8px;border-bottom:1px solid var(--faint);text-decoration:none;align-items:baseline;border-radius:4px}
+.ls a:hover{background:var(--bg2)}.ls a:hover .ar{color:var(--acc);transform:translateX(3px)}
+.ls .pm{color:var(--dim)}.ls .nm{color:var(--ink);font-weight:500}.ls .ds{font-family:Geist,sans-serif;font-size:15px;color:var(--dim)}
+.ls .ar{color:var(--dim);transition:.2s;text-align:right}
+/* git log */
+.log{position:relative;font-family:var(--mono);font-size:14px}
+.log .row{display:grid;grid-template-columns:22px 74px 56px minmax(0,1fr);gap:14px;padding:12px 0;align-items:baseline}
+.log .row::before{content:'';grid-column:1;justify-self:center;width:11px;height:11px;border-radius:50%;border:2px solid var(--cy);background:var(--bg);position:relative;z-index:1;top:1px}
+.log .row.head::before{border-color:var(--acc);background:var(--acc)}
+.log::before{content:'';position:absolute;left:10px;top:20px;bottom:20px;width:2px;background:var(--faint)}
+.log .h{color:var(--acc)}.log .y{color:var(--dim)}
+.log .t{font-family:Geist,sans-serif;font-size:16px}
+.log .t small{display:block;color:var(--dim);font-size:15px;margin-top:2px}
+.log .ref{font:12px var(--mono);color:var(--cy);margin-left:8px}
+/* writing */
+.posts a{display:grid;grid-template-columns:120px minmax(0,1fr) 24px;gap:16px;padding:16px 0;border-bottom:1px solid var(--faint);text-decoration:none;align-items:baseline}
+.posts .dt{font:13px var(--mono);color:var(--dim);white-space:nowrap}
+.posts .tt{font-size:17px;font-weight:500}
+.posts a:hover .tt{color:var(--acc)}
+.posts .ar{color:var(--dim)}
+/* footer */
+footer{border-top:1px solid var(--faint);padding:56px 0 40px}
+.ft{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.ft h3{font-size:clamp(26px,3vw,36px);margin:0 0 8px;letter-spacing:-.02em;font-weight:600;text-shadow:none}
+.ft p{margin:0;color:var(--dim)}
+.soc{display:flex;gap:8px;flex-wrap:wrap;font:14px var(--mono)}
+.soc a{padding:10px 14px;border:1px solid var(--faint);border-radius:6px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.soc a:hover{border-color:var(--acc)}
+.fine{margin-top:40px;font:12px var(--mono);color:var(--dim);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* palette */
+.pal{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;padding:14vh 16px 0}
+.pal.open{display:flex}
+.pbox{width:min(560px,100%);background:var(--bg2);border:1px solid var(--faint);border-radius:12px;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);overflow:hidden}
+.pbox input{width:100%;font:16px var(--mono);padding:16px 18px;background:transparent;border:0;border-bottom:1px solid var(--faint);color:var(--ink);outline:none}
+.pbox ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+.pbox li a{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border-radius:7px;text-decoration:none;font-size:15px}
+.pbox li a span{font:12px var(--mono);color:var(--dim)}
+.pbox li.sel a{background:var(--bg);color:var(--acc)}
+.rv{opacity:0;transform:translateY(18px)}
+.no-js .rv,.rm .rv{opacity:1;transform:none}
+@media(max-width:860px){.lede,.loop{grid-template-columns:minmax(0,1fr)}.cta{justify-content:flex-start}
+.ls a{grid-template-columns:minmax(0,1fr) 24px;gap:4px 12px}.ls .pm{display:none}.ls .ds{grid-column:1}.ls .ar{grid-row:1;grid-column:2}}
+@media(max-width:600px){.bar .wrap{gap:10px}.kbtn{display:none}
+table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px solid var(--faint)}table td{border:0;padding:3px 0}
+.log .row{grid-template-columns:22px 48px minmax(0,1fr)}.log .h{display:none}
+.posts a{grid-template-columns:minmax(0,1fr) 20px;gap:2px 10px}.posts .dt{grid-column:1}.posts .ar{grid-row:1/3;grid-column:2;align-self:center}
+.steps li{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.months{gap:3px}.months span{font-size:9px}.scope .cap2{display:none}}
 
-<BaseLayout
-  title="Samuel Lawrentz - Design × Code × Systems"
-  description="Samuel Lawrentz - Engineer and team lead building pixel-perfect UIs and end-to-end systems. Writing about React, TypeScript, CSS, and the craft of software."
->
-  <SEO
-    slot="head"
-    title="Samuel Lawrentz - Design × Code × Systems"
-    description="Samuel Lawrentz - Engineer and team lead building pixel-perfect UIs and end-to-end systems. Writing about React, TypeScript, CSS, and the craft of software."
-  />
+.tbtn{flex:none;font:inherit;color:var(--dim);background:none;border:1px solid var(--faint);border-radius:5px;width:36px;height:36px;cursor:pointer;display:grid;place-items:center}
+.tbtn:hover{color:var(--ink);border-color:var(--dim)}.tbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body class="no-js">
+<nav class="bar"><div class="wrap">
+ <span class="sess">samuel</span>
+ <div class="wins" id="wins">
+  <a href="#top">0:home</a><a href="#ops">1:ops</a><a href="#loop">2:sprint</a><a href="#tools">3:tools</a><a href="#log">4:log</a><a href="#writing">5:writing</a>
+ </div>
+ <button class="kbtn" id="kbtn" aria-label="Open command palette">⌘K</button>
+ <button class="tbtn" id="tbtn" aria-label="Toggle theme">☾</button>
+</div></nav>
 
-  <div class="lp" data-home-canvas>
-    <!-- ── Hero: CSS aurora behind the copy ── -->
-    <section class="hero">
-      <div class="hero__aurora" aria-hidden="true"></div>
-      <div class="hero__inner">
-        <p class="hero__eyebrow rv" style={`--r:${next()}`}>
-          <span class="hero__pulse" aria-hidden="true"></span>
-          Samuel Lawrentz · engineer &amp; team lead · 9+ years
-        </p>
-        <h1 class="hero__title rv rv--lcp" style={`--r:${next()}`}>
-          I build interfaces,<br />systems, and teams.
-        </h1>
-        <p class="hero__sub rv rv--lcp" style={`--r:${next()}`}>
-          Nine years of shipping pixel-perfect UIs and the systems behind them.
-          I write monthly about the craft - code, tools, and leading engineers.
-        </p>
-        <div class="hero__cta rv" style={`--r:${next()}`}>
-          <a href="/blog/" class="btn btn--fill">Read the writing<span aria-hidden="true"> →</span></a>
-          <a href="https://github.com/samuellawrentz" target="_blank" rel="noreferrer" class="btn btn--ghost">GitHub<span aria-hidden="true"> ↗</span></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── Featured post, framed like a product panel ── -->
-    {featured && (
-      <section class="feat rv" style={`--r:${next()}`}>
-        <a href={featured.data.path} class="feat__panel card">
-          <div class="feat__chrome" aria-hidden="true">
-            <span class="feat__dots"><i></i><i></i><i></i></span>
-            <span class="feat__file">{fileName(featured.data.path)}</span>
-            <span class="feat__badge">latest</span>
-          </div>
-          <div class="feat__body">
-            <p class="feat__meta">{formatDate(featured.data.date)}</p>
-            <h2 class="feat__title">{featured.data.title}</h2>
-            {featured.data.description && <p class="feat__desc">{featured.data.description}</p>}
-            <p class="feat__read">Read post<span aria-hidden="true"> →</span></p>
-          </div>
-        </a>
-      </section>
-    )}
-
-    <!-- ── Writing ── -->
-    <section class="sec" data-reveal>
-      <header class="sec__head">
-        <h2 class="sec__label">Writing</h2>
-        <a href="/blog/" class="sec__more">All posts<span aria-hidden="true"> →</span></a>
-      </header>
-      <ul class="posts">
-        {recentPosts.map((post) => (
-          <li>
-            <a href={post.data.path} class="post">
-              <span class="post__date">{formatDate(post.data.date)}</span>
-              <span class="post__title">{post.data.title}</span>
-              <span class="post__arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <!-- ── Projects ── -->
-    <section class="sec" data-reveal>
-      <header class="sec__head">
-        <h2 class="sec__label">Projects</h2>
-        <a href="https://github.com/samuellawrentz" target="_blank" rel="noreferrer" class="sec__more">GitHub<span aria-hidden="true"> ↗</span></a>
-      </header>
-      <div class="grid">
-        {projects.map((p) => (
-          <a
-            href={p.link}
-            target={p.link.startsWith('http') ? '_blank' : '_self'}
-            rel="noreferrer"
-            class:list={['card', 'proj', { 'proj--wide': p.wide }]}
-          >
-            <h3 class="proj__name">{p.title}</h3>
-            <p class="proj__what">{p.what}</p>
-            <span class="proj__arrow" aria-hidden="true">{p.link.startsWith('http') ? '↗' : '→'}</span>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <!-- ── Hacks ── -->
-    <section class="sec" data-reveal>
-      <header class="sec__head">
-        <h2 class="sec__label">Hacks</h2>
-        <a href="/hacks/" class="sec__more">Browse all<span aria-hidden="true"> →</span></a>
-      </header>
-      <div class="chips">
-        {hackCategories.map((cat) => (
-          <a href={`/hacks/${cat}/`} class="card chip">
-            <span class="chip__name">{cat}/</span>
-            <span class="chip__count">{hackCounts[cat]}</span>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <!-- ── Footer strip ── -->
-    <footer class="strip" data-reveal>
-      <nav class="strip__links" aria-label="Social links">
-        {socials.map((s) => (
-          <a href={s.href} target="_blank" rel="noreferrer">{s.k}<span aria-hidden="true"> ↗</span></a>
-        ))}
-        <a href="/about/">about<span aria-hidden="true"> →</span></a>
-        <a href="/rss.xml">rss<span aria-hidden="true"> ↗</span></a>
-      </nav>
-      <p class="strip__sig"><span class="strip__ok" aria-hidden="true">✓</span> main · updated monthly</p>
-    </footer>
+<header class="hero" id="top">
+ <div class="wrap">
+  <p class="who"><b>samuel lawrentz</b> · engineering manager, Plivo CX · 9+ years shipping</p>
+  <h1>A lean team that ships like a big one.</h1>
+  <div class="lede">
+   <p>I lead the Plivo CX team, where we ship <strong>voice AI: speech-to-text, text-to-speech and speech-to-speech (S2S)</strong>. I own the infra with DevOps, clear whatever is blocking the team, and build the tools that let our agents ship faster. Every sprint should beat the last one.</p>
+   <div class="cta"><a class="btn p" href="/blog/">Read the writing →</a><a class="btn" href="https://github.com/samuellawrentz">GitHub ↗</a></div>
   </div>
-</BaseLayout>
+ </div>
+ <div class="scope" aria-label="Animated sprint board: tickets move from backlog through build and review to shipped; when one gets blocked, a cursor labelled you clears it and the queue behind it speeds up.">
+  <canvas id="scope"></canvas>
+  <span class="cap">live: a ticket gets blocked, you clear it, the lane speeds up</span>
+  <span class="cap2">shipped →</span>
+ </div>
+</header>
+
+<section class="band" id="ops"><div class="wrap">
+ <div class="hd rv"><h2>What I run.</h2><span class="cmd">kubectl get responsibilities -n cx</span></div>
+ <table class="rv">
+  <thead><tr><th>NAME</th><th>STATUS</th><th>WHAT IT MEANS</th></tr></thead>
+  <tbody id="duties">{duties.map((d) => <tr><td>{d[0]}</td><td><span class={`st ${d[2]}`}>{d[1]}</span></td><td class="d">{d[3]}</td></tr>)}</tbody>
+ </table>
+</div></section>
+
+<section class="band" id="loop"><div class="wrap">
+ <div class="hd rv"><h2>The sprint loop I keep running.</h2><span class="cmd">while true; do unblock && automate && ship; done</span></div>
+ <div class="loop">
+  <ol class="steps rv" id="steps">{steps.map((s) => <li><span>{s[0]}()</span><p><b>{s[1]}</b>{s[2]}</p></li>)}</ol>
+  <div class="rv wr">
+   <div class="wtop"><div><div class="big" id="cnt">8,754</div><div class="lbl">commits in 2026</div></div><a class="src" href="https://git-wrapped.com/?u=samuellawerentz&s=summary">git-wrapped ↗</a></div>
+   <div class="kv"><div><b>108</b><span>day streak</span></div><div><b>Top 0.5%</b><span>on git-wrapped</span></div><div><b>Nov</b><span>best month</span></div><div><b>Wed</b><span>best day</span></div></div>
+   <div class="months" id="months" role="img" aria-label="Commits per month in 2026, relative: flat in spring, climbing from September, peaking in November">{months.map((m, i) => <div class={i === 10 ? 'pk' : ''}><i style={`height:${m[1]}%`}></i><span>{m[0]}</span></div>)}</div>
+   <p class="note">Source: git-wrapped, 2026. Monthly bars are relative, December is month-to-date.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="tools"><div class="wrap">
+ <div class="hd rv"><h2>Things I built because something annoyed me.</h2><span class="cmd">ls -l ~/tools</span></div>
+ <div class="ls rv" id="ls">{tools.map((t) => <a href={t[3]}><span class="pm">{t[0]}</span><span class="nm">{t[1]}</span><span class="ds">{t[2]}</span><span class="ar">→</span></a>)}</div>
+</div></section>
+
+<section class="band" id="log"><div class="wrap">
+ <div class="hd rv"><h2>Nine years, one branch.</h2><span class="cmd">git log --oneline career</span></div>
+ <div class="log rv" id="glog">{log.map((l, i) => <div class={`row${i ? '' : ' head'}`}><span class="h">{hx(l[1])}</span><span class="y">{l[0]}</span><span class="t">{l[1]}{l[3] && <span class="ref">({l[3]})</span>}<small>{l[2]}</small></span></div>)}</div>
+</div></section>
+
+<section class="band" id="writing"><div class="wrap">
+ <div class="hd rv"><h2>Notes from the terminal.</h2><a class="cmd" href="/blog/" style="text-decoration:none">tail -n 6 ~/blog</a></div>
+ <div class="posts rv" id="posts">{posts.map((p) => <a href={p.data.path}><span class="dt">{fmt(p.data.date)}</span><span class="tt">{p.data.title}</span><span class="ar">→</span></a>)}</div>
+</div></section>
+
+<footer><div class="wrap">
+ <div class="ft">
+  <div><h3>Stuck on something?</h3><p>Unblocking is the job. Say hi.</p></div>
+  <div class="soc">
+   <a href="https://github.com/samuellawrentz">github</a><a href="https://in.linkedin.com/in/samuel-lawrentz">linkedin</a><a href="https://twitter.com/samuellawrentz">x</a><a href="https://codepen.io/samuellawrentz">codepen</a>
+  </div>
+ </div>
+ <div class="fine"><span>samuellawrentz.com</span><span>press ⌘K or / to jump anywhere</span></div>
+</div></footer>
+
+<div class="pal" id="pal" role="dialog" aria-label="Command palette"><div class="pbox">
+ <input id="pq" placeholder="Jump to…" autocomplete="off" aria-label="Search commands">
+ <ul id="pl"></ul>
+</div></div>
+
 
 <script>
-  // Spotlight-follows-cursor on cards (single listener, CSS vars)
-  const cards = [...document.querySelectorAll<HTMLElement>('.card')];
-  if (cards.length && matchMedia('(pointer: fine)').matches) {
-    addEventListener(
-      'pointermove',
-      (e) => {
-        for (const c of cards) {
-          const rect = c.getBoundingClientRect();
-          c.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-          c.style.setProperty('--my', `${e.clientY - rect.top}px`);
-        }
-      },
-      { passive: true }
-    );
-  }
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+{
+const esc=(s:any)=>String(s).replace(/[&<>"']/g,(c:string)=>(({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'} as any)[c]));
+const $=(id:string):any=>document.getElementById(id);
+const tb=$('tbtn');const setT=()=>{const d=document.documentElement.getAttribute('color-mode')==='dark';tb.textContent=d?'☀':'☾';tb.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme')};setT();
+tb.addEventListener('click',()=>{const n=document.documentElement.getAttribute('color-mode')==='dark'?'light':'dark';document.documentElement.setAttribute('color-mode',n);try{localStorage.setItem('color-mode',n)}catch(e){};setT()});
+document.body.classList.remove('no-js');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(RM)document.body.classList.add('rm');
 
-  // Below-the-fold sections: fade-up once when they enter.
-  // Visible by default; the hidden state is only applied when JS will animate.
-  const sections = [...document.querySelectorAll('[data-reveal]')];
-  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const en of entries) {
-          if (en.isIntersecting) {
-            en.target.classList.add('in');
-            io.unobserve(en.target);
-          }
-        }
-      },
-      { rootMargin: '0px 0px -10% 0px' }
-    );
-    sections.forEach((s) => {
-      s.classList.add('pre');
-      io.observe(s);
-    });
-  }
+/* theme colours */
+let C={};const readC=()=>{const cs=getComputedStyle(document.body);for(const k of['ink','dim','faint','acc','cy','bg','bg2'])C[k]=cs.getPropertyValue('--'+k).trim()||'#888';
+ // light-dark() may come back unresolved; resolve via a probe
+ const pr=document.createElement('i');document.body.appendChild(pr);for(const k in C){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}pr.remove()};
+readC();new MutationObserver(readC).observe(document.documentElement,{attributes:true,attributeFilter:['color-mode']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readC);
+
+/* scope canvas: unblock graph */
+const cv=$('scope'),cx=cv.getContext('2d');let W=0,H=0,dpr=1;
+const size=()=>{dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)};
+const ro1=new ResizeObserver(size);ro1.observe(cv);size();
+let tk=[],dots=0,idn=101,lastT=0,nextBlock=1.6,clock=0,spawnAt=[];
+const cur={x:0,y:0,tx:0,ty:0,target:null,pulse:0,px:0,py:0};
+const L=()=>W<620?3:4,TW=()=>W<620?50:66,X0=()=>W*.04,XS=()=>W*(W<620?.8:.84);
+const laneY=i=>H*.36+i*(H*.46/(L()-1||1));
+const tags=['agent','eng','agent','infra'];
+const step=dt=>{clock+=dt;const n=L(),tw=TW(),v=W*(W<620?.1:.085);
+ for(let i=0;i<n;i++){if(spawnAt[i]===undefined)spawnAt[i]=clock+i*.7;if(clock>=spawnAt[i]){const first=tk.filter(k=>k.l===i).reduce((m,k)=>Math.min(m,k.x),1e9);
+  if(first>X0()+tw+10){tk.push({l:i,x:X0(),id:'CX-'+idn++,s:'move',f:0,tag:tags[(idn+i)%tags.length]});spawnAt[i]=clock+1.1+Math.random()*1.4}}}
+ tk.sort((a,b)=>b.x-a.x);
+ for(const k of tk){if(k.s==='blocked')continue;const ahead=tk.filter(o=>o.l===k.l&&o.x>k.x).reduce((m,o)=>Math.min(m,o.x),1e9);
+  const boost=k.f>0?1.8:1;k.x=Math.min(k.x+v*dt*boost,ahead-tw-8);k.f=Math.max(0,k.f-dt)}
+ for(const k of tk)if(k.x>=XS()){dots++;k.dead=1}tk=tk.filter(k=>!k.dead);
+ if(!cur.target&&clock>nextBlock){const c=tk.filter(k=>k.s==='move'&&k.x>W*.3&&k.x<W*.6);if(c.length){const k=c[Math.floor(Math.random()*c.length)];k.s='blocked';k.bt=clock;cur.target=k}nextBlock=clock+2.6+Math.random()*1.6}
+ const T=cur.target;if(T&&clock-T.bt>.7){cur.tx=T.x+tw/2;cur.ty=laneY(T.l)+6;if(Math.hypot(cur.x-cur.tx,cur.y-cur.ty)<6){T.s='move';T.f=1.2;cur.pulse=1;cur.px=T.x+tw/2;cur.py=laneY(T.l);cur.target=null;
+  for(const o of tk)if(o.l===T.l&&o.x<T.x)o.f=1.2}}
+ else if(!T){cur.tx=W*.62;cur.ty=H*.04}
+ cur.x+=(cur.tx-cur.x)*Math.min(1,dt*5);cur.y+=(cur.ty-cur.y)*Math.min(1,dt*5);cur.pulse=Math.max(0,cur.pulse-dt*1.6)};
+const draw=()=>{cx.clearRect(0,0,W,H);const n=L(),tw=TW(),sm=W<620;
+ const cols=sm?[['todo',X0()],['build',W*.3],['review',W*.56],['shipped',XS()]]:[['backlog',X0()],['build',W*.3],['review',W*.58],['shipped',XS()]];
+ cx.font='11px "Geist Mono", monospace';cx.textBaseline='middle';
+ for(const [nm,x] of cols){cx.strokeStyle=C.faint;cx.setLineDash([2,5]);cx.beginPath();cx.moveTo(x,H*.26);cx.lineTo(x,H*.9);cx.stroke();cx.setLineDash([]);cx.fillStyle=C.dim;cx.textAlign='left';cx.fillText(nm,x+4,H*.22)}
+ for(let i=0;i<n;i++){const y=laneY(i);cx.strokeStyle=C.faint;cx.beginPath();cx.moveTo(X0(),y);cx.lineTo(XS(),y);cx.stroke()}
+ for(const k of tk){const y=laneY(k.l),bl=k.s==='blocked',col=bl?C.acc:k.f>0?C.cy:C.dim;
+  cx.fillStyle=C.bg2;cx.strokeStyle=col;cx.lineWidth=bl?1.8:1.1;cx.beginPath();cx.roundRect(k.x,y-12,tw,24,5);cx.fill();cx.stroke();
+  cx.fillStyle=bl?C.acc:C.ink;cx.textAlign='center';cx.font='11px "Geist Mono", monospace';cx.fillText(bl?'blocked':k.id,k.x+tw/2,y+1);
+  if(bl&&!sm){cx.fillStyle=C.acc;cx.textAlign='left';cx.fillText('waiting',k.x,y-22)}
+  if(k.f>0){cx.fillStyle=C.cy;cx.globalAlpha=Math.min(1,k.f);for(let j=1;j<4;j++)cx.fillRect(k.x-j*9,y-1,5,2);cx.globalAlpha=1}}
+ // shipped tray
+ const tx=XS()+12,cell=sm?7:8,rows=Math.floor((H*.6)/cell),colsN=Math.max(1,Math.floor((W-tx-10)/cell)),cap=rows*colsN,show=dots%cap||Math.min(dots,cap);
+ cx.fillStyle=C.acc;for(let i=0;i<show;i++){const c=Math.floor(i/rows),r=i%rows;cx.globalAlpha=.35+.65*(i/(show||1));cx.fillRect(tx+c*cell,H*.88-(r+1)*cell,cell-3,cell-3)}cx.globalAlpha=1;
+ // cursor
+ if(cur.pulse>0){cx.strokeStyle=C.cy;cx.globalAlpha=cur.pulse;cx.lineWidth=2;cx.beginPath();cx.arc(cur.px,cur.py,(1-cur.pulse)*44+10,0,7);cx.stroke();cx.globalAlpha=1}
+ const x=cur.x,y=cur.y;cx.fillStyle=C.ink;cx.strokeStyle=C.bg;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y+17);cx.lineTo(x+4.5,y+13);cx.lineTo(x+8,y+20);cx.lineTo(x+11,y+18.5);cx.lineTo(x+7.5,y+12);cx.lineTo(x+13,y+12);cx.closePath();cx.fill();cx.stroke();
+ cx.font='500 11px "Geist Mono", monospace';const lw=cx.measureText('you').width+12;cx.fillStyle=C.acc;cx.beginPath();cx.roundRect(x+14,y+16,lw,18,4);cx.fill();cx.fillStyle=C.bg;cx.textAlign='left';cx.fillText('you',x+20,y+25.5)};
+const frame=ts=>{const t=ts/1000,dt=Math.min(.05,lastT?t-lastT:0);lastT=t;step(dt);draw();if(!RM)requestAnimationFrame(frame)};
+if(RM){for(let i=0;i<400;i++)step(1/30);}
+cur.x=W*.62;cur.y=H*.04;
+document.fonts.ready.then(()=>{readC();requestAnimationFrame(frame)});
+
+
+/* motion */
+if(!RM){gsap.registerPlugin(ScrollTrigger);
+ gsap.from('.who,h1,.lede',{y:24,opacity:0,duration:.9,stagger:.1,ease:'power3.out'});
+ document.querySelectorAll('.rv').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:.8,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
+ gsap.from('.months i',{scaleY:0,stagger:.05,duration:.7,ease:'power3.out',scrollTrigger:{trigger:'#months',start:'top 85%'}});
+ {const o={v:0},el=$('cnt');gsap.to(o,{v:8754,duration:1.6,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 85%'},onUpdate:()=>{el.textContent=Math.round(o.v).toLocaleString('en-US')}})}
+ gsap.from('.log .row',{x:-16,opacity:0,stagger:.06,duration:.5,scrollTrigger:{trigger:'#glog',start:'top 80%'}});
+ {const ln=new Lenis({lerp:.12});ln.on('scroll',ScrollTrigger.update);gsap.ticker.add(x=>ln.raf(x*1000));gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();ln.scrollTo(a.getAttribute('href'),{offset:-60})}))}
+}else document.querySelectorAll('.rv').forEach(el=>{el.style.opacity=1;el.style.transform='none'});
+
+/* active window in bar */
+const wins=[...document.querySelectorAll('#wins a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){wins.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});
+['top','ops','loop','tools','log','writing'].forEach(id=>io.observe($(id)));
+
+/* command palette */
+const cmds=[...wins.map(a=>[a.textContent.split(':')[1],a.getAttribute('href'),'section']),
+ ['blog','/blog/','site'],['hacks','/hacks/','site'],['journey','/about-me/journey/','site'],['coding activity','/about-me/coding-activity/','site'],['rss','/rss.xml','site'],
+ ...[...document.querySelectorAll('#ls a')].map(a=>[a.querySelector('.nm').textContent,a.getAttribute('href'),'tool']),
+ ['github','https://github.com/samuellawrentz','social'],['linkedin','https://in.linkedin.com/in/samuel-lawrentz','social']];
+const pal=$('pal'),pq=$('pq'),pl=$('pl');let sel=0,list=cmds;
+const render=()=>{const q=pq.value.toLowerCase();list=cmds.filter(c=>c[0].toLowerCase().includes(q)||c[2].includes(q));sel=Math.min(sel,Math.max(0,list.length-1));
+ pl.innerHTML=list.length?list.map((c,i)=>`<li class="${i===sel?'sel':''}"><a href="${c[1]}">${esc(c[0])}<span>${c[2]}</span></a></li>`).join(''):'<li><a href="#top">No match. Back to top<span>esc</span></a></li>'};
+const open=()=>{pal.classList.add('open');pq.value='';sel=0;render();pq.focus()},close=()=>pal.classList.remove('open');
+$('kbtn').addEventListener('click',open);
+pal.addEventListener('click',e=>{if(e.target===pal)close();if(e.target.closest('a'))close()});
+addEventListener('keydown',e=>{const k=e.key;
+ if((k==='k'&&(e.metaKey||e.ctrlKey))||(k==='/'&&!pal.classList.contains('open')&&document.activeElement.tagName!=='INPUT')){e.preventDefault();open();return}
+ if(!pal.classList.contains('open'))return;
+ if(k==='Escape')close();else if(k==='ArrowDown'){sel=(sel+1)%list.length;render();e.preventDefault()}else if(k==='ArrowUp'){sel=(sel-1+list.length)%list.length;render();e.preventDefault()}
+ else if(k==='Enter'){const a=pl.querySelector('.sel a');if(a){close();a.click()}}});
+pq.addEventListener('input',()=>{sel=0;render()});
+
+}
+
 </script>
-
-<style is:global>
-  /* Homepage owns its canvas: darker than the site-wide surface1 in dark
-     mode (Linear-style near-black), warm paper in light mode. */
-  [color-mode='dark'] body:has([data-home-canvas]) {
-    background-color: hsl(240, 8%, 5%);
-  }
-  [color-mode='light'] body:has([data-home-canvas]) {
-    background-color: hsl(42, 30%, 97%);
-  }
-  /* the full-bleed fluid layer is 100vw wide; don't let it cause h-scroll */
-  body:has([data-home-canvas]) {
-    overflow-x: hidden;
-  }
-</style>
-
-<style lang="scss">
-  /* ───────── Linear-grade landing ─────────
-     Self-contained tokens (homepage does not use IdeWindow). */
-  .lp {
-    /* light theme: warm paper, hairlines via ink alpha, tinted shadows */
-    --canvas: hsl(42, 30%, 97%);
-    --s1: hsl(40, 30%, 99%);
-    --s2: hsl(42, 25%, 96%);
-    --line: hsla(30, 25%, 12%, 0.1);
-    --line-strong: hsla(30, 25%, 12%, 0.18);
-    --text: hsl(30, 10%, 10%);
-    --text-2: hsla(30, 10%, 10%, 0.64);
-    --text-3: hsla(30, 10%, 10%, 0.42);
-    --accent: hsl(349, 85%, 40%);
-    --accent-text: hsl(349, 85%, 38%);
-    --spot: hsla(349, 85%, 45%, 0.05);
-    --top-light: hsla(0, 0%, 100%, 0.9);
-    --card-shadow: 0 1px 2px hsla(345, 40%, 15%, 0.05), 0 8px 24px hsla(345, 40%, 15%, 0.05);
-
-    position: relative;
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 40px 24px 64px;
-    font-family: 'IBM Plex Sans', 'IBM Plex Sans Fallback', sans-serif;
-    color: var(--text);
-  }
-
-  :global([color-mode='dark']) .lp {
-    /* dark theme: surface ladder, translucent-white hairlines, one glow */
-    --canvas: hsl(240, 8%, 5%);
-    --s1: hsl(240, 7%, 8%);
-    --s2: hsl(240, 6%, 11%);
-    --line: hsla(0, 0%, 100%, 0.08);
-    --line-strong: hsla(0, 0%, 100%, 0.16);
-    --text: hsla(228, 20%, 95%, 0.92);
-    --text-2: hsla(228, 15%, 90%, 0.6);
-    --text-3: hsla(228, 15%, 90%, 0.38);
-    --accent: hsl(349, 80%, 48%);
-    --accent-text: hsl(350, 90%, 68%);
-    --spot: hsla(350, 90%, 60%, 0.07);
-    --top-light: hsla(0, 0%, 100%, 0.1);
-    --card-shadow: none;
-  }
-
-  /* ── hero: fluid sim full-bleed behind centered copy ── */
-  .hero {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: clamp(520px, 76vh, 860px);
-    padding: 48px 0 88px;
-    text-align: center;
-  }
-
-  .hero__aurora {
-    position: absolute;
-    top: -40px; /* cover the .lp top padding, up to the header */
-    bottom: -32px;
-    left: 50%;
-    width: 100vw;
-    transform: translateX(-50%);
-    z-index: 0;
-    overflow: hidden;
-    /* fade the blobs out at both edges (under the header, before the featured panel) */
-    mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 55%, transparent 97%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 55%, transparent 97%);
-
-    /* soft radial blobs; gradients do the blurring, transforms do the motion (composited) */
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      width: 60vmax;
-      height: 60vmax;
-      border-radius: 50%;
-    }
-
-    &::before {
-      top: -22%;
-      left: 4%;
-      background: radial-gradient(closest-side, hsla(349, 90%, 55%, 0.28), transparent);
-      animation: drift-a 26s ease-in-out infinite alternate;
-    }
-
-    &::after {
-      bottom: -30%;
-      right: 0%;
-      background: radial-gradient(closest-side, hsla(262, 80%, 62%, 0.22), transparent);
-      animation: drift-b 34s ease-in-out infinite alternate;
-    }
-  }
-
-  @keyframes drift-a {
-    from { transform: translate3d(0, 0, 0) scale(1); }
-    to { transform: translate3d(18vw, 10vh, 0) scale(1.25); }
-  }
-
-  @keyframes drift-b {
-    from { transform: translate3d(0, 0, 0) scale(1.2); }
-    to { transform: translate3d(-16vw, -12vh, 0) scale(0.95); }
-  }
-
-  :global([color-mode='light']) .hero__aurora { opacity: 0.5; }
-
-  .hero__inner {
-    position: relative;
-    z-index: 1;
-  }
-
-  .hero__eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 0 28px;
-    padding: 6px 14px;
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 12px;
-    letter-spacing: 0.02em;
-    color: var(--text-2);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--s1) 60%, transparent);
-  }
-
-  .hero__pulse {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent-text);
-    box-shadow: 0 0 8px var(--accent-text);
-  }
-
-  .hero__title {
-    margin: 0 0 24px;
-    font-family: 'Sora', 'Sora Fallback', sans-serif;
-    font-weight: 700;
-    /* second term: longest <br> segment ("systems, and teams." ≈ 10.4px width
-       per 1px font-size) must fit the container in BOTH Sora and its fallback,
-       or the line count differs during font swap → CLS. */
-    font-size: min(clamp(44px, 7.6vw, 84px), calc((100vw - 60px) / 10.4));
-    line-height: 1.03;
-    letter-spacing: -0.045em;
-    text-shadow: none; /* override global h1 emboss */
-  }
-
-  .hero__sub {
-    max-width: 52ch;
-    margin: 0 auto 36px;
-    font-size: 18px;
-    line-height: 1.65;
-    color: var(--text-2);
-  }
-
-  .hero__cta {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-size: 14.5px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background 0.18s, color 0.18s, border-color 0.18s;
-
-    &:active { transform: scale(0.98); }
-  }
-
-  .btn--fill {
-    background: var(--accent);
-    color: hsl(0, 0%, 100%);
-    box-shadow: inset 0 1px 0 hsla(0, 0%, 100%, 0.18);
-
-    &:hover { background: color-mix(in srgb, var(--accent) 88%, hsl(0, 0%, 100%)); }
-  }
-
-  .btn--ghost {
-    color: var(--text-2);
-    border: 1px solid var(--line-strong);
-
-    &:hover { color: var(--text); border-color: var(--text-3); }
-  }
-
-  /* ── shared card: hairline border, top light line, cursor spotlight ── */
-  .card {
-    position: relative;
-    display: block;
-    background: var(--s1);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: inset 0 1px 0 var(--top-light), var(--card-shadow);
-    text-decoration: none;
-    color: var(--text);
-    overflow: hidden;
-    transition: border-color 0.2s;
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 70%);
-      opacity: 0;
-      transition: opacity 0.25s;
-      pointer-events: none;
-    }
-
-    &:hover {
-      border-color: var(--line-strong);
-      &::before { opacity: 1; }
-    }
-  }
-
-  /* ── featured panel ── */
-  .feat { margin-bottom: 96px; }
-
-  .feat__panel {
-    max-width: 720px;
-    margin: 0 auto;
-    border-radius: 16px;
-  }
-
-  .feat__chrome {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 18px;
-    border-bottom: 1px solid var(--line);
-    background: var(--s2);
-  }
-
-  .feat__dots {
-    display: inline-flex;
-    gap: 6px;
-
-    i {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--line-strong);
-    }
-  }
-
-  .feat__file {
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 12px;
-    color: var(--text-3);
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .feat__badge {
-    margin-left: auto;
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--accent-text);
-    border: 1px solid color-mix(in srgb, var(--accent-text) 35%, transparent);
-    border-radius: 999px;
-    padding: 3px 10px;
-  }
-
-  .feat__body { padding: 30px 34px 32px; }
-
-  .feat__meta {
-    margin: 0 0 10px;
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 12px;
-    color: var(--text-3);
-  }
-
-  .feat__title {
-    margin: 0 0 12px;
-    font-family: 'Sora', 'Sora Fallback', sans-serif;
-    font-weight: 600;
-    font-size: clamp(22px, 3.4vw, 30px);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-  }
-
-  .feat__desc {
-    margin: 0 0 20px;
-    font-size: 15.5px;
-    line-height: 1.65;
-    color: var(--text-2);
-  }
-
-  .feat__read {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--accent-text);
-  }
-
-  /* ── sections ── */
-  .sec { margin-bottom: 96px; }
-
-  .sec__head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding-bottom: 14px;
-    margin-bottom: 22px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .sec__label {
-    margin: 0;
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-    font-weight: 500;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    color: var(--text-3);
-  }
-
-  .sec__more {
-    font-size: 13px;
-    color: var(--text-2);
-    text-decoration: none;
-    transition: color 0.18s;
-
-    &:hover { color: var(--accent-text); }
-  }
-
-  /* ── writing rows ── */
-  .posts {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .post {
-    display: grid;
-    grid-template-columns: 110px minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: 20px;
-    padding: 14px 10px;
-    border-radius: 8px;
-    text-decoration: none;
-    color: var(--text);
-    transition: background 0.16s;
-
-    &:hover {
-      background: var(--s2);
-
-      .post__title { color: var(--accent-text); }
-      .post__arrow { opacity: 1; transform: translateX(0); }
-    }
-  }
-
-  li + li .post { border-top: 1px solid var(--line); }
-
-  .post__date {
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 12px;
-    color: var(--text-3);
-    white-space: nowrap;
-  }
-
-  .post__title {
-    font-size: 15.5px;
-    font-weight: 500;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    transition: color 0.18s;
-  }
-
-  .post__arrow {
-    color: var(--accent-text);
-    opacity: 0;
-    transform: translateX(-4px);
-    transition: opacity 0.18s, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* ── projects grid ── */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-  }
-
-  .proj {
-    padding: 22px 22px 20px;
-
-    &--wide { grid-column: span 2; }
-  }
-
-  .proj__name {
-    margin: 0 0 8px;
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-    font-weight: 700;
-    font-size: 14.5px;
-    letter-spacing: -0.01em;
-  }
-
-  .proj__what {
-    margin: 0;
-    font-size: 13.5px;
-    line-height: 1.6;
-    color: var(--text-2);
-  }
-
-  .proj__arrow {
-    position: absolute;
-    top: 18px;
-    right: 18px;
-    font-size: 13px;
-    color: var(--text-3);
-    transition: color 0.18s;
-  }
-
-  .proj:hover .proj__arrow { color: var(--accent-text); }
-
-  /* ── hacks chips ── */
-  .chips {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 14px;
-  }
-
-  .chip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 16px 18px;
-  }
-
-  .chip__name {
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 13.5px;
-    font-weight: 500;
-  }
-
-  .chip__count {
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 12px;
-    color: var(--text-3);
-  }
-
-  /* ── footer strip ── */
-  .strip {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    padding-top: 28px;
-    border-top: 1px solid var(--line);
-  }
-
-  .strip__links {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-
-    a {
-      font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-      font-size: 12.5px;
-      color: var(--text-2);
-      text-decoration: none;
-      transition: color 0.18s;
-
-      &:hover { color: var(--accent-text); }
-    }
-  }
-
-  .strip__sig {
-    margin: 0;
-    font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 12px;
-    color: var(--text-3);
-  }
-
-  .strip__ok { color: var(--accent-text); }
-
-  /* ── motion: staggered blur+fade on load (hero), fade-up on scroll ── */
-  .rv {
-    opacity: 0;
-    animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    animation-delay: calc(var(--r, 0) * 0.1s);
-  }
-
-  /* LCP element (hero title): never opacity-hidden, or LCP is delayed
-     until the fade ends. Motion via transform+blur only, no delay. */
-  .rv--lcp {
-    opacity: 1;
-    animation-name: rise-lcp;
-    animation-delay: 0s;
-  }
-
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(16px); filter: blur(6px); }
-    to { opacity: 1; transform: translateY(0); filter: blur(0); }
-  }
-
-  @keyframes rise-lcp {
-    from { transform: translateY(16px); filter: blur(6px); }
-    to { transform: translateY(0); filter: blur(0); }
-  }
-
-  [data-reveal]:global(.pre) {
-    opacity: 0;
-    transform: translateY(18px);
-    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  [data-reveal]:global(.pre.in) { opacity: 1; transform: translateY(0); }
-
-  @media (prefers-reduced-motion: reduce) {
-    .rv { animation: none; opacity: 1; }
-    .hero__aurora::before,
-    .hero__aurora::after { animation: none; }
-    [data-reveal] { opacity: 1; transform: none; transition: none; }
-    .card::before { display: none; }
-  }
-
-  /* ── responsive ── */
-  @media (max-width: 760px) {
-    .hero { padding: 40px 0 64px; min-height: clamp(420px, 68svh, 700px); }
-    .feat { margin-bottom: 72px; }
-    .sec { margin-bottom: 72px; }
-    .feat__body { padding: 24px 22px 26px; }
-    .grid { grid-template-columns: 1fr 1fr; }
-    .proj--wide { grid-column: span 2; }
-  }
-
-  @media (max-width: 540px) {
-    .grid { grid-template-columns: 1fr; }
-    .proj--wide { grid-column: auto; }
-
-    .post {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 4px 12px;
-    }
-
-    .post__date { grid-column: 1 / -1; grid-row: 2; }
-    .post__title { white-space: normal; }
-  }
-</style>
+</body>
+</html>
