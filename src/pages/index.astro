@@ -1,5 +1,6 @@
 ---
 import SEO from '../components/SEO.astro';
+import GridBg from '../components/term/GridBg.astro';
 import { getCollection } from 'astro:content';
 
 const all = await getCollection('blog', ({ data }) => data.published === true);
@@ -109,12 +110,30 @@ h1{font-size:clamp(38px,6.4vw,80px);line-height:1.02;letter-spacing:-.035em;font
 .btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn:hover{border-color:var(--acc)}
 .btn:focus-visible,.kbtn:focus-visible,.wins a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.scope{position:relative;height:clamp(300px,38vw,440px);margin-top:clamp(36px,5vw,64px);border-top:1px solid var(--faint);border-bottom:1px solid var(--faint);background:var(--bg)}
+.scope{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 320px;height:clamp(320px,38vw,440px);margin-top:clamp(36px,5vw,64px);border-top:1px solid var(--faint);border-bottom:1px solid var(--faint);background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.board{position:relative;min-height:0}
 .scope canvas{position:absolute;inset:0;width:100%;height:100%}
-.scope .cap{position:absolute;left:max(5vw,16px);bottom:12px;font:12px var(--mono);color:var(--dim)}
+.logp{border-left:1px solid var(--faint);display:flex;flex-direction:column;min-height:0;background:color-mix(in srgb,var(--bg2) 70%,transparent);font:12px/1.5 var(--mono)}
+.logh{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--faint);color:var(--dim)}
+.live{color:var(--acc);display:inline-flex;align-items:center;gap:6px}.live i{width:6px;height:6px;border-radius:50%;background:var(--acc);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.logl{list-style:none;margin:0;padding:6px 0;overflow:hidden;flex:1;mask-image:linear-gradient(#000 70%,transparent)}
+.logl li{display:grid;grid-template-columns:64px 52px minmax(0,1fr);gap:8px;padding:3px 16px;white-space:nowrap;animation:lin .35s ease-out}
+.logl .tm{color:var(--dim)}.logl .id{color:var(--ink)}
+.logl .ev{overflow:hidden;text-overflow:ellipsis}
+.ev.building{color:var(--cy)}.ev.review{color:var(--dim)}.ev.blocked{color:var(--acc)}.ev.unblocked{color:var(--cy)}.ev.shipped{color:var(--ink);font-weight:500}
+.ev::before{content:'● ';font-size:9px;vertical-align:1px}.ev.shipped::before{content:'✓ '}
+@keyframes lin{from{opacity:0;transform:translateY(-6px);background:color-mix(in srgb,var(--acc) 10%,transparent)}}
+.logf{display:flex;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--faint);color:var(--dim)}
+.scope .ublk{font:inherit;color:var(--acc);background:none;border:1px solid var(--faint);border-radius:4px;padding:2px 8px;margin-left:6px;cursor:pointer;min-height:28px}.scope .ublk:hover{border-color:var(--acc)}
+.scope .sm{display:none}
+@media(max-width:860px){.scope{grid-template-columns:minmax(0,1fr);height:auto}.board{height:clamp(300px,60vw,400px)}.logp{border-left:0;border-top:1px solid var(--faint);height:210px}}
+@media(max-width:600px){.scope .lg{display:none}.scope .sm{display:inline}.logl li{grid-template-columns:58px 50px minmax(0,1fr);padding:3px 14px}}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%}
+.scope .cap{position:absolute;left:max(5vw,16px);right:12px;bottom:12px;font:12px var(--mono);color:var(--dim)}
 .scope .ublk{font:inherit;color:var(--acc);background:none;border:1px solid var(--faint);border-radius:4px;padding:2px 8px;margin-left:6px;cursor:pointer;min-height:28px}.scope .ublk:hover{border-color:var(--acc)}.scope .ublk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.scope .sm{display:none}@media(max-width:600px){.scope .lg{display:none}.scope .sm{display:inline}.scope .cap{right:max(5vw,16px)}}
-.scope .cap2{position:absolute;right:max(5vw,16px);bottom:12px;font:12px var(--mono);color:var(--dim)}
+
+.scope .cap2{position:absolute;right:16px;bottom:12px;font:12px var(--mono);color:var(--dim)}
 /* section heads */
 .hd{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:34px;flex-wrap:wrap}
 h2{font-size:clamp(28px,3.4vw,42px);line-height:1.08;letter-spacing:-.025em;font-weight:600;margin:0;max-width:22ch;text-wrap:balance;text-shadow:none}
@@ -203,6 +222,7 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
 </style>
 </head>
 <body class="no-js">
+<GridBg />
 <nav class="bar"><div class="wrap">
  <span class="sess">samuel</span>
  <div class="wins" id="wins">
@@ -221,10 +241,17 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
    <div class="cta"><a class="btn p" href="/blog/">Read the writing →</a><a class="btn" href="https://github.com/samuellawrentz">GitHub ↗</a></div>
   </div>
  </div>
- <div class="scope" aria-label="Interactive sprint board: tickets move from backlog through build and review to shipped. Click a ticket to block it; a cursor labelled me comes and unblocks it, and the lane behind it speeds up.">
-  <canvas id="scope"></canvas>
-  <span class="cap"><span class="lg">click any ticket to block it. I'll come unblock it.</span><span class="sm">tap a ticket to block it</span> <button class="ublk" id="ublk" type="button">block one</button></span>
-  <span class="cap2" id="ustat" aria-live="polite">shipped →</span>
+ <div class="scope" aria-label="Interactive sprint board with a live log. Tickets move from backlog through build and review to shipped. Click a ticket to block it; a cursor labelled me comes and unblocks it.">
+  <div class="board">
+   <canvas id="scope"></canvas>
+   <span class="cap"><span class="lg">click any ticket to block it. I'll come unblock it.</span><span class="sm">tap a ticket to block it</span> <button class="ublk" id="ublk" type="button">block one</button></span>
+   <span class="cap2" id="ustat" aria-live="polite">shipped →</span>
+  </div>
+  <aside class="logp" aria-label="Sprint log">
+   <div class="logh"><span>tail -f sprint.log</span><span class="live"><i></i>live</span></div>
+   <ol class="logl" id="logl"></ol>
+   <div class="logf"><span id="lshipped">0 shipped</span><span id="lblocked">0 blocked</span></div>
+  </aside>
  </div>
 </header>
 
@@ -309,22 +336,24 @@ const cur={x:0,y:0,tx:0,ty:0,pulse:0,px:0,py:0};
 const L=()=>W<620?3:4,TW=()=>W<620?50:66,X0=()=>W*.04,XS=()=>W*(W<620?.8:.84);
 const laneY=i=>H*.36+i*(H*(W<620?.34:.46)/(L()-1||1));
 const tags=['agent','eng','agent','infra'];
+const LL=$('logl');let nShip=0,nBlk=0;const pad=n=>String(n).padStart(2,'0');
+const lg=(id,ev,txt)=>{const d=new Date(),li=document.createElement('li');li.innerHTML=`<span class="tm">${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}</span><span class="id">${id}</span><span class="ev ${ev}">${txt}</span>`;LL.prepend(li);while(LL.children.length>16)LL.lastElementChild.remove()};
 const step=dt=>{clock+=dt;const n=L(),tw=TW(),v=W*(W<620?.1:.085);
  for(let i=0;i<n;i++){if(spawnAt[i]===undefined)spawnAt[i]=clock+i*.7;if(clock>=spawnAt[i]){const first=tk.filter(k=>k.l===i).reduce((m,k)=>Math.min(m,k.x),1e9);
-  if(first>X0()+tw+10){tk.push({l:i,x:X0(),id:'CX-'+idn++,s:'move',f:0,tag:tags[(idn+i)%tags.length]});spawnAt[i]=clock+1.1+Math.random()*1.4}}}
+  if(first>X0()+tw+10){tk.push({l:i,x:X0(),id:'CX-'+idn++,s:'move',f:0,st:0,tag:tags[(idn+i)%tags.length]});spawnAt[i]=clock+1.1+Math.random()*1.4}}}
  tk.sort((a,b)=>b.x-a.x);
  for(const k of tk){if(k.s==='blocked')continue;const ahead=tk.filter(o=>o.l===k.l&&o.x>k.x).reduce((m,o)=>Math.min(m,o.x),1e9);
   const boost=k.f>0?1.8:1,nx=k.x+v*dt*boost;k.stuck=nx>ahead-tw-8;k.x=Math.min(nx,ahead-tw-8);k.f=Math.max(0,k.f-dt)}
- for(const k of tk)if(k.x>=XS()){dots++;k.dead=1}tk=tk.filter(k=>!k.dead);
+ for(const k of tk){if(k.st<1&&k.x>=W*.3-tw/2){k.st=1;lg(k.id,'building','building')}if(k.st<2&&k.x>=W*(W<620?.56:.58)-tw/2){k.st=2;lg(k.id,'review','in review')}if(k.x>=XS()){dots++;k.dead=1;nShip++;lg(k.id,'shipped','shipped');$('lshipped').textContent=nShip+' shipped'}}tk=tk.filter(k=>!k.dead);
  bq=bq.filter(k=>k.s==='blocked'&&!k.dead);
- if(!bq.length&&clock>nextBlock&&clock-lastUser>6){const c=tk.filter(k=>k.s==='move'&&k.x>W*.3&&k.x<W*.6);if(c.length){const k=c[Math.floor(Math.random()*c.length)];k.s='blocked';k.bt=clock;k.by='auto';bq.push(k)}nextBlock=clock+2.6+Math.random()*1.6}
- const T=bq[0];if(T&&clock-T.bt>(T.by==='you'?2.2:.7)){cur.tx=T.x+tw/2;cur.ty=laneY(T.l)+6;if(Math.hypot(cur.x-cur.tx,cur.y-cur.ty)<6){unblock(T);if(T.by==='you')nU++;bq.shift();stat()}}
+ if(!bq.length&&clock>nextBlock&&clock-lastUser>6){const c=tk.filter(k=>k.s==='move'&&k.x>W*.3&&k.x<W*.6);if(c.length){const k=c[Math.floor(Math.random()*c.length)];k.s='blocked';k.bt=clock;k.by='auto';bq.push(k);nBlk++;lg(k.id,'blocked','blocked: waiting on review');$('lblocked').textContent=nBlk+' blocked'}nextBlock=clock+2.6+Math.random()*1.6}
+ const T=bq[0];if(T&&clock-T.bt>(T.by==='you'?2.2:.7)){cur.tx=T.x+tw/2;cur.ty=laneY(T.l)+6;if(Math.hypot(cur.x-cur.tx,cur.y-cur.ty)<6){unblock(T,'me');if(T.by==='you')nU++;bq.shift();stat()}}
  else if(!T){cur.tx=W*.62;cur.ty=H*.04}
  cur.x+=(cur.tx-cur.x)*Math.min(1,dt*5);cur.y+=(cur.ty-cur.y)*Math.min(1,dt*5);cur.pulse=Math.max(0,cur.pulse-dt*1.6)};
-const unblock=T=>{const tw=TW();T.s='move';T.f=1.2;cur.pulse=1;cur.px=T.x+tw/2;cur.py=laneY(T.l);for(const o of tk)if(o.l===T.l&&o.x<T.x)o.f=1.2};
+const unblock=(T,who)=>{lg(T.id,'unblocked',who==='you'?'unblocked by you':'unblocked by me');const tw=TW();T.s='move';T.f=1.2;cur.pulse=1;cur.px=T.x+tw/2;cur.py=laneY(T.l);for(const o of tk)if(o.l===T.l&&o.x<T.x)o.f=1.2};
 const stat=()=>{const el=$('ustat');if(el)el.textContent=(nB||nSelf)?[nB&&`you blocked ${nB}`,nB&&`I unblocked ${nU}`,nSelf&&`you unblocked ${nSelf}`].filter(Boolean).join(' · '):'shipped →'};
 const hit=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,tw=TW();return tk.find(k=>x>=k.x-6&&x<=k.x+tw+6&&Math.abs(y-laneY(k.l))<=18)};
-const act=k=>{lastUser=clock;if(k.s==='blocked'){nSelf++;unblock(k);bq=bq.filter(o=>o!==k)}else{k.s='blocked';k.bt=clock;k.by='you';nB++;bq.push(k)}stat();if(RM)draw()};
+const act=k=>{lastUser=clock;if(k.s==='blocked'){nSelf++;unblock(k,'you');bq=bq.filter(o=>o!==k)}else{k.s='blocked';k.bt=clock;k.by='you';nB++;bq.push(k);nBlk++;lg(k.id,'blocked','blocked by you');$('lblocked').textContent=nBlk+' blocked'}stat();if(RM)draw()};
 cv.addEventListener('click',e=>{const k=hit(e);if(k)act(k)});
 cv.addEventListener('pointermove',e=>{cv.style.cursor=hit(e)?'pointer':'default'});
 $('ublk').addEventListener('click',()=>{const c=tk.filter(k=>k.s==='move').sort((a,b)=>b.x-a.x);if(c.length)act(c[Math.floor(c.length/2)])});

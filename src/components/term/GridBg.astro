@@ -1,0 +1,46 @@
+---
+// Subtle site-wide dot grid; dots near the pointer brighten and drift away.
+---
+<canvas id="gridbg" aria-hidden="true"></canvas>
+<script>
+  const c = document.getElementById('gridbg') as HTMLCanvasElement;
+  const x = c.getContext('2d')!;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, mx = -999, my = -999, sx = -999, sy = -999, dirty = true;
+  let ink = 'rgb(128,128,128)', acc = 'rgb(255,111,79)';
+  const rgba = (col: string, a: number) => { const m = col.match(/[\d.]+/g) || ['128', '128', '128']; return `rgba(${m[0]},${m[1]},${m[2]},${a})`; };
+  const readC = () => {
+    const p = document.createElement('i'); document.body.appendChild(p);
+    p.style.color = 'var(--dim)'; ink = getComputedStyle(p).color;
+    p.style.color = 'var(--acc)'; acc = getComputedStyle(p).color;
+    p.remove(); dirty = true;
+  };
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); dirty = true; };
+  const draw = () => {
+    x.clearRect(0, 0, W, H);
+    const g = 28, R = 150;
+    for (let y = g / 2; y < H; y += g) for (let xx = g / 2; xx < W; xx += g) {
+      const d = Math.hypot(xx - sx, y - sy), k = Math.max(0, 1 - d / R);
+      const ox = k ? ((xx - sx) / d) * k * 6 : 0, oy = k ? ((y - sy) / d) * k * 6 : 0, s = 1.5 + k * 1.2;
+      x.fillStyle = k > 0 ? rgba(acc, 0.18 + k * 0.55) : rgba(ink, 0.16);
+      x.fillRect(xx + ox - s / 2, y + oy - s / 2, s, s);
+    }
+  };
+  const loop = () => {
+    const ex = mx - sx, ey = my - sy;
+    if (Math.abs(ex) + Math.abs(ey) > 0.5) { sx += ex * 0.12; sy += ey * 0.12; dirty = true; }
+    if (dirty) { draw(); dirty = false; }
+    requestAnimationFrame(loop);
+  };
+  size(); readC();
+  addEventListener('resize', size);
+  new MutationObserver(readC).observe(document.documentElement, { attributes: true, attributeFilter: ['color-mode'] });
+  if (!RM && matchMedia('(pointer: fine)').matches) {
+    addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+    document.addEventListener('pointerleave', () => { mx = my = -999; });
+  }
+  requestAnimationFrame(loop);
+</script>
+<style>
+  #gridbg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+</style>

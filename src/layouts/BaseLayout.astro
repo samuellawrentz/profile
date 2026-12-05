@@ -3,6 +3,7 @@ import '../styles/tailwind.css';
 import '../styles/global.scss';
 import TermBar from '../components/term/TermBar.astro';
 import TermFooter from '../components/term/TermFooter.astro';
+import GridBg from '../components/term/GridBg.astro';
 
 interface Props {
   title?: string;
@@ -66,6 +67,7 @@ const {
         style="display:none;visibility:hidden"></iframe>
     </noscript>
 
+    <GridBg />
     <TermBar />
 
     <main>
