@@ -1,32 +1,41 @@
-/* Light Mode */
+/* Light Mode (terminal paper) */
 :root[color-mode="light"] {
-  --surface1: hsl(0, 0%, 90%);
-  --surface2: hsl(0, 0%, 95%);
-  --surface3: hsl(0, 0%, 100%);
-  --element1: hsl(0, 0%, 7%);
-  --element2: hsl(0, 0%, 13%);
-  --element3: hsl(0, 0%, 20%);
-  --element4: hsl(0, 3%, 80%);
-  --elementInverse: hsl(0, 0%, 93%);
-  --primary: hsl(213, 99%, 28%);
-  --secondary: hsl(178, 22%, 30%);
-  --tertiary: hsl(348deg 100% 33.33%);
-  --text-shadow-color1: hsl(0, 20%, 84%);
-  --card-shadow-color: rgb(0 0 0 / 30%);
+  color-scheme: light;
+  --bg: #f3f1ea; --bg2: #e9e6dc; --ink: #141820; --dim: #5b6170; --faint: #d6d2c4; --acc: #d9482a; --cy: #1f7a92;
+  --surface1: var(--bg);
+  --surface2: var(--bg2);
+  --surface3: #fbfaf6;
+  --element1: var(--ink);
+  --element2: #2a2f3a;
+  --element3: var(--dim);
+  --element4: var(--faint);
+  --elementInverse: #f3f1ea;
+  --primary: var(--cy);
+  --secondary: var(--cy);
+  --tertiary: var(--acc);
+  --primary-color: var(--acc);
+  --secondary-color: var(--cy);
+  --text-shadow-color1: transparent;
+  --card-shadow-color: rgb(20 24 32 / 18%);
 }
 
-/* Dark Mode */
+/* Dark Mode (deep ink) */
 :root[color-mode="dark"] {
-  --surface1: hsl(0, 0%, 10%);
-  --surface2: hsl(0, 0%, 20%);
-  --surface3: hsl(0, 0%, 25%);
-  --element1: hsl(0, 0%, 93%);
-  --element2: hsl(0, 0%, 87%);
-  --element3: hsl(0, 0%, 80%);
-  --element4: hsl(0, 0%, 30%);
-  --elementInverse: hsl(0, 0%, 7%);
-  --text-shadow-color1: hsl(349, 38%, 20%);
-  --card-shadow-color: rgb(255 255 255/ 30%);
+  color-scheme: dark;
+  --bg: #0d1626; --bg2: #121e33; --ink: #e9ece6; --dim: #93a0b4; --faint: #25344d; --acc: #ff6f4f; --cy: #7fd3e6;
+  --surface1: var(--bg);
+  --surface2: var(--bg2);
+  --surface3: #18263f;
+  --element1: var(--ink);
+  --element2: #cfd5dc;
+  --element3: var(--dim);
+  --element4: var(--faint);
+  --elementInverse: #0d1626;
+  --primary: var(--cy);
+  --primary-color: var(--acc);
+  --secondary-color: var(--cy);
+  --text-shadow-color1: transparent;
+  --card-shadow-color: rgb(0 0 0 / 45%);
 }
 
 :root {
@@ -40,8 +49,8 @@
   --white: hsl(0, 0%, 100%);
   --body: clamp(16px, 3vw, 1.25rem);
   --caption: clamp(14px, 2vw, 0.75rem);
-  --primary-color: hsl(349, 98%, 34%);
-  --secondary-color: hsl(169deg 52% 43%);
+  --font-sans: 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', 'Geist Mono', ui-monospace, monospace;
   --tertiary: hsl(55, 67%, 80%);
   --danger: hsl(10, 100%, 65%);
   --info: hsl(213, 99%, 28%);

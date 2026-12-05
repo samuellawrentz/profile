@@ -1,0 +1,35 @@
+---
+const year = new Date().getFullYear();
+const links = [
+  ['github', 'https://github.com/samuellawrentz'],
+  ['linkedin', 'https://in.linkedin.com/in/samuel-lawrentz'],
+  ['x', 'https://twitter.com/samuellawrentz'],
+  ['codepen', 'https://codepen.io/samuellawrentz'],
+  ['rss', '/rss.xml'],
+];
+---
+<footer class="tfoot">
+  <div class="tfoot__in">
+    <div class="tfoot__top">
+      <div>
+        <p class="tfoot__h">Stuck on something?</p>
+        <p class="tfoot__p">Unblocking is the job. Say hi.</p>
+      </div>
+      <nav class="tfoot__soc" aria-label="Elsewhere">
+        {links.map(([k, href]) => <a href={href}>{k}</a>)}
+      </nav>
+    </div>
+    <div class="tfoot__fine"><span>© {year} Samuel Lawrentz</span><span>press ⌘K or / to jump anywhere</span></div>
+  </div>
+</footer>
+<style is:global>
+  .tfoot { border-top: 1px solid var(--faint); margin-top: clamp(48px, 7vw, 96px); padding: 48px 0 36px; }
+  .tfoot__in { max-width: 1240px; margin: 0 auto; padding: 0 max(5vw, 16px); }
+  .tfoot__top { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: flex-end; }
+  .tfoot__h { font-size: clamp(24px, 3vw, 32px); font-weight: 600; letter-spacing: -.02em; margin: 0 0 6px; color: var(--ink); }
+  .tfoot__p { margin: 0; color: var(--dim); font-size: 16px; }
+  .tfoot__soc { display: flex; gap: 8px; flex-wrap: wrap; font: 14px var(--font-mono); }
+  .tfoot__soc a { padding: 10px 14px; border: 1px solid var(--faint); border-radius: 6px; text-decoration: none; color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
+  .tfoot__soc a:hover { border-color: var(--acc); }
+  .tfoot__fine { margin-top: 36px; font: 12px var(--font-mono); color: var(--dim); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+</style>
