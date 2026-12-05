@@ -238,7 +238,7 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
   <h1>A lean team that ships like a big one.</h1>
   <div class="lede">
    <p>I lead the Plivo CX team, where we ship <strong>voice AI: speech-to-text, text-to-speech and speech-to-speech (S2S)</strong>. I own the infra with DevOps, clear whatever is blocking the team, and build the tools that let our agents ship faster. Every sprint should beat the last one.</p>
-   <div class="cta"><a class="btn p" href="/blog/">Read the writing →</a><a class="btn" href="https://github.com/samuellawrentz">GitHub ↗</a></div>
+   <div class="cta"><a class="btn p" href="/blog/">Read the writing →</a><a class="btn" href="/Samuel_Lawerence_SDM_2026.pdf" target="_blank" rel="noopener">Resume ↓</a><a class="btn" href="https://github.com/samuellawrentz">GitHub ↗</a></div>
   </div>
  </div>
  <div class="scope" aria-label="Interactive sprint board with a live log. Tickets move from backlog through build and review to shipped. Click a ticket to block it; a cursor labelled me comes and unblocks it.">
@@ -295,7 +295,7 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
  <div class="ft">
   <div><h3>Stuck on something?</h3><p>Unblocking is the job. Say hi.</p></div>
   <div class="soc">
-   <a href="https://github.com/samuellawrentz">github</a><a href="https://in.linkedin.com/in/samuel-lawrentz">linkedin</a><a href="https://twitter.com/samuellawrentz">x</a><a href="https://codepen.io/samuellawrentz">codepen</a>
+   <a href="https://github.com/samuellawrentz">github</a><a href="https://in.linkedin.com/in/samuel-lawrentz">linkedin</a><a href="https://twitter.com/samuellawrentz">x</a><a href="https://codepen.io/samuellawrentz">codepen</a><a href="/Samuel_Lawerence_SDM_2026.pdf" target="_blank" rel="noopener">resume</a>
   </div>
  </div>
  <div class="fine"><span>samuellawrentz.com</span><span>press ⌘K or / to jump anywhere</span></div>
@@ -399,7 +399,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){wins.f
 
 /* command palette */
 const cmds=[...wins.map(a=>[a.textContent.split(':')[1],a.getAttribute('href'),'section']),
- ['blog','/blog/','site'],['hacks','/hacks/','site'],['journey','/about-me/journey/','site'],['rss','/rss.xml','site'],
+ ['blog','/blog/','site'],['hacks','/hacks/','site'],['journey','/about-me/journey/','site'],['resume','/Samuel_Lawerence_SDM_2026.pdf','file'],['rss','/rss.xml','site'],
  ...[...document.querySelectorAll('#ls a')].map(a=>[a.querySelector('.nm').textContent,a.getAttribute('href'),'tool']),
  ['github','https://github.com/samuellawrentz','social'],['linkedin','https://in.linkedin.com/in/samuel-lawrentz','social']];
 const pal=$('pal'),pq=$('pq'),pl=$('pl');let sel=0,list=cmds;
