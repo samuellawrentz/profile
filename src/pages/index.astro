@@ -70,7 +70,7 @@ const description = 'Samuel Lawrentz leads a lean team on Plivo CX shipping voic
 /*
 VOICE: calm, dry, engineer-to-engineer. Few words, real facts, a little wit.
 IDEA: a tmux session watching a live sprint board. Windows instead of sections, a scope instead of a hero image.
-PICTURE: full-width live sprint board; tickets flow, blockers appear, a 'you' cursor clears them, shipped dots pile up.
+PICTURE: full-width live sprint board; tickets flow, blockers appear, visitors click to block tickets, a 'me' cursor clears them, shipped dots pile up.
 COLOUR and TYPE: deep ink #0d1626 / paper #f3f1ea, chalk ink, one coral accent, a cool cyan support. Geist + Geist Mono.
 LAYOUT: status-bar nav, headline over a full-bleed scope, then panes: duties table, sprint loop, tools ls, git log, writing.
 */
@@ -112,6 +112,8 @@ h1{font-size:clamp(38px,6.4vw,80px);line-height:1.02;letter-spacing:-.035em;font
 .scope{position:relative;height:clamp(300px,38vw,440px);margin-top:clamp(36px,5vw,64px);border-top:1px solid var(--faint);border-bottom:1px solid var(--faint);background:var(--bg)}
 .scope canvas{position:absolute;inset:0;width:100%;height:100%}
 .scope .cap{position:absolute;left:max(5vw,16px);bottom:12px;font:12px var(--mono);color:var(--dim)}
+.scope .ublk{font:inherit;color:var(--acc);background:none;border:1px solid var(--faint);border-radius:4px;padding:2px 8px;margin-left:6px;cursor:pointer;min-height:28px}.scope .ublk:hover{border-color:var(--acc)}.scope .ublk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scope .sm{display:none}@media(max-width:600px){.scope .lg{display:none}.scope .sm{display:inline}.scope .cap{right:max(5vw,16px)}}
 .scope .cap2{position:absolute;right:max(5vw,16px);bottom:12px;font:12px var(--mono);color:var(--dim)}
 /* section heads */
 .hd{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:34px;flex-wrap:wrap}
@@ -219,10 +221,10 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
    <div class="cta"><a class="btn p" href="/blog/">Read the writing →</a><a class="btn" href="https://github.com/samuellawrentz">GitHub ↗</a></div>
   </div>
  </div>
- <div class="scope" aria-label="Animated sprint board: tickets move from backlog through build and review to shipped; when one gets blocked, a cursor labelled you clears it and the queue behind it speeds up.">
+ <div class="scope" aria-label="Interactive sprint board: tickets move from backlog through build and review to shipped. Click a ticket to block it; a cursor labelled me comes and unblocks it, and the lane behind it speeds up.">
   <canvas id="scope"></canvas>
-  <span class="cap">live: a ticket gets blocked, you clear it, the lane speeds up</span>
-  <span class="cap2">shipped →</span>
+  <span class="cap"><span class="lg">click any ticket to block it. I'll come unblock it.</span><span class="sm">tap a ticket to block it</span> <button class="ublk" id="ublk" type="button">block one</button></span>
+  <span class="cap2" id="ustat" aria-live="polite">shipped →</span>
  </div>
 </header>
 
@@ -302,32 +304,40 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readC);
 const cv=$('scope'),cx=cv.getContext('2d');let W=0,H=0,dpr=1;
 const size=()=>{dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)};
 const ro1=new ResizeObserver(size);ro1.observe(cv);size();
-let tk=[],dots=0,idn=101,lastT=0,nextBlock=1.6,clock=0,spawnAt=[];
-const cur={x:0,y:0,tx:0,ty:0,target:null,pulse:0,px:0,py:0};
+let tk=[],dots=0,idn=101,lastT=0,nextBlock=1.6,clock=0,spawnAt=[],bq=[],lastUser=-99,nB=0,nU=0,nSelf=0;
+const cur={x:0,y:0,tx:0,ty:0,pulse:0,px:0,py:0};
 const L=()=>W<620?3:4,TW=()=>W<620?50:66,X0=()=>W*.04,XS=()=>W*(W<620?.8:.84);
-const laneY=i=>H*.36+i*(H*.46/(L()-1||1));
+const laneY=i=>H*.36+i*(H*(W<620?.34:.46)/(L()-1||1));
 const tags=['agent','eng','agent','infra'];
 const step=dt=>{clock+=dt;const n=L(),tw=TW(),v=W*(W<620?.1:.085);
  for(let i=0;i<n;i++){if(spawnAt[i]===undefined)spawnAt[i]=clock+i*.7;if(clock>=spawnAt[i]){const first=tk.filter(k=>k.l===i).reduce((m,k)=>Math.min(m,k.x),1e9);
   if(first>X0()+tw+10){tk.push({l:i,x:X0(),id:'CX-'+idn++,s:'move',f:0,tag:tags[(idn+i)%tags.length]});spawnAt[i]=clock+1.1+Math.random()*1.4}}}
  tk.sort((a,b)=>b.x-a.x);
  for(const k of tk){if(k.s==='blocked')continue;const ahead=tk.filter(o=>o.l===k.l&&o.x>k.x).reduce((m,o)=>Math.min(m,o.x),1e9);
-  const boost=k.f>0?1.8:1;k.x=Math.min(k.x+v*dt*boost,ahead-tw-8);k.f=Math.max(0,k.f-dt)}
+  const boost=k.f>0?1.8:1,nx=k.x+v*dt*boost;k.stuck=nx>ahead-tw-8;k.x=Math.min(nx,ahead-tw-8);k.f=Math.max(0,k.f-dt)}
  for(const k of tk)if(k.x>=XS()){dots++;k.dead=1}tk=tk.filter(k=>!k.dead);
- if(!cur.target&&clock>nextBlock){const c=tk.filter(k=>k.s==='move'&&k.x>W*.3&&k.x<W*.6);if(c.length){const k=c[Math.floor(Math.random()*c.length)];k.s='blocked';k.bt=clock;cur.target=k}nextBlock=clock+2.6+Math.random()*1.6}
- const T=cur.target;if(T&&clock-T.bt>.7){cur.tx=T.x+tw/2;cur.ty=laneY(T.l)+6;if(Math.hypot(cur.x-cur.tx,cur.y-cur.ty)<6){T.s='move';T.f=1.2;cur.pulse=1;cur.px=T.x+tw/2;cur.py=laneY(T.l);cur.target=null;
-  for(const o of tk)if(o.l===T.l&&o.x<T.x)o.f=1.2}}
+ bq=bq.filter(k=>k.s==='blocked'&&!k.dead);
+ if(!bq.length&&clock>nextBlock&&clock-lastUser>6){const c=tk.filter(k=>k.s==='move'&&k.x>W*.3&&k.x<W*.6);if(c.length){const k=c[Math.floor(Math.random()*c.length)];k.s='blocked';k.bt=clock;k.by='auto';bq.push(k)}nextBlock=clock+2.6+Math.random()*1.6}
+ const T=bq[0];if(T&&clock-T.bt>(T.by==='you'?2.2:.7)){cur.tx=T.x+tw/2;cur.ty=laneY(T.l)+6;if(Math.hypot(cur.x-cur.tx,cur.y-cur.ty)<6){unblock(T);if(T.by==='you')nU++;bq.shift();stat()}}
  else if(!T){cur.tx=W*.62;cur.ty=H*.04}
  cur.x+=(cur.tx-cur.x)*Math.min(1,dt*5);cur.y+=(cur.ty-cur.y)*Math.min(1,dt*5);cur.pulse=Math.max(0,cur.pulse-dt*1.6)};
+const unblock=T=>{const tw=TW();T.s='move';T.f=1.2;cur.pulse=1;cur.px=T.x+tw/2;cur.py=laneY(T.l);for(const o of tk)if(o.l===T.l&&o.x<T.x)o.f=1.2};
+const stat=()=>{const el=$('ustat');if(el)el.textContent=(nB||nSelf)?[nB&&`you blocked ${nB}`,nB&&`I unblocked ${nU}`,nSelf&&`you unblocked ${nSelf}`].filter(Boolean).join(' · '):'shipped →'};
+const hit=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,tw=TW();return tk.find(k=>x>=k.x-6&&x<=k.x+tw+6&&Math.abs(y-laneY(k.l))<=18)};
+const act=k=>{lastUser=clock;if(k.s==='blocked'){nSelf++;unblock(k);bq=bq.filter(o=>o!==k)}else{k.s='blocked';k.bt=clock;k.by='you';nB++;bq.push(k)}stat();if(RM)draw()};
+cv.addEventListener('click',e=>{const k=hit(e);if(k)act(k)});
+cv.addEventListener('pointermove',e=>{cv.style.cursor=hit(e)?'pointer':'default'});
+$('ublk').addEventListener('click',()=>{const c=tk.filter(k=>k.s==='move').sort((a,b)=>b.x-a.x);if(c.length)act(c[Math.floor(c.length/2)])});
 const draw=()=>{cx.clearRect(0,0,W,H);const n=L(),tw=TW(),sm=W<620;
  const cols=sm?[['todo',X0()],['build',W*.3],['review',W*.56],['shipped',XS()]]:[['backlog',X0()],['build',W*.3],['review',W*.58],['shipped',XS()]];
  cx.font='11px "Geist Mono", monospace';cx.textBaseline='middle';
  for(const [nm,x] of cols){cx.strokeStyle=C.faint;cx.setLineDash([2,5]);cx.beginPath();cx.moveTo(x,H*.26);cx.lineTo(x,H*.9);cx.stroke();cx.setLineDash([]);cx.fillStyle=C.dim;cx.textAlign='left';cx.fillText(nm,x+4,H*.22)}
  for(let i=0;i<n;i++){const y=laneY(i);cx.strokeStyle=C.faint;cx.beginPath();cx.moveTo(X0(),y);cx.lineTo(XS(),y);cx.stroke()}
- for(const k of tk){const y=laneY(k.l),bl=k.s==='blocked',col=bl?C.acc:k.f>0?C.cy:C.dim;
+ const qd={};for(const k of tk)if(k.stuck&&k.s!=='blocked'&&tk.some(o=>o.l===k.l&&o.s==='blocked'&&o.x>k.x))qd[k.l]=(qd[k.l]||0)+1,k.q=1;else k.q=0;
+ for(const k of tk){const y=laneY(k.l),bl=k.s==='blocked',col=bl?C.acc:k.q?C.acc:k.f>0?C.cy:C.dim;if(k.q)cx.globalAlpha=.55;
   cx.fillStyle=C.bg2;cx.strokeStyle=col;cx.lineWidth=bl?1.8:1.1;cx.beginPath();cx.roundRect(k.x,y-12,tw,24,5);cx.fill();cx.stroke();
-  cx.fillStyle=bl?C.acc:C.ink;cx.textAlign='center';cx.font='11px "Geist Mono", monospace';cx.fillText(bl?'blocked':k.id,k.x+tw/2,y+1);
-  if(bl&&!sm){cx.fillStyle=C.acc;cx.textAlign='left';cx.fillText('waiting',k.x,y-22)}
+  cx.fillStyle=bl?C.acc:C.ink;cx.textAlign='center';cx.font='11px "Geist Mono", monospace';cx.fillText(bl?'blocked':k.id,k.x+tw/2,y+1);cx.globalAlpha=1;
+  if(bl&&!sm){cx.fillStyle=C.acc;cx.textAlign='left';cx.fillText((k.by==='you'?'you blocked it':'blocked')+(qd[k.l]?` · ${qd[k.l]} queued`:''),k.x,y-22)}
   if(k.f>0){cx.fillStyle=C.cy;cx.globalAlpha=Math.min(1,k.f);for(let j=1;j<4;j++)cx.fillRect(k.x-j*9,y-1,5,2);cx.globalAlpha=1}}
  // shipped tray
  const tx=XS()+12,cell=sm?7:8,rows=Math.floor((H*.6)/cell),colsN=Math.max(1,Math.floor((W-tx-10)/cell)),cap=rows*colsN,show=dots%cap||Math.min(dots,cap);
@@ -335,7 +345,7 @@ const draw=()=>{cx.clearRect(0,0,W,H);const n=L(),tw=TW(),sm=W<620;
  // cursor
  if(cur.pulse>0){cx.strokeStyle=C.cy;cx.globalAlpha=cur.pulse;cx.lineWidth=2;cx.beginPath();cx.arc(cur.px,cur.py,(1-cur.pulse)*44+10,0,7);cx.stroke();cx.globalAlpha=1}
  const x=cur.x,y=cur.y;cx.fillStyle=C.ink;cx.strokeStyle=C.bg;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y+17);cx.lineTo(x+4.5,y+13);cx.lineTo(x+8,y+20);cx.lineTo(x+11,y+18.5);cx.lineTo(x+7.5,y+12);cx.lineTo(x+13,y+12);cx.closePath();cx.fill();cx.stroke();
- cx.font='500 11px "Geist Mono", monospace';const lw=cx.measureText('you').width+12;cx.fillStyle=C.acc;cx.beginPath();cx.roundRect(x+14,y+16,lw,18,4);cx.fill();cx.fillStyle=C.bg;cx.textAlign='left';cx.fillText('you',x+20,y+25.5)};
+ cx.font='500 11px "Geist Mono", monospace';const lw=cx.measureText('me').width+12;cx.fillStyle=C.acc;cx.beginPath();cx.roundRect(x+14,y+16,lw,18,4);cx.fill();cx.fillStyle=C.bg;cx.textAlign='left';cx.fillText('me',x+20,y+25.5)};
 const frame=ts=>{const t=ts/1000,dt=Math.min(.05,lastT?t-lastT:0);lastT=t;step(dt);draw();if(!RM)requestAnimationFrame(frame)};
 if(RM){for(let i=0;i<400;i++)step(1/30);}
 cur.x=W*.62;cur.y=H*.04;
