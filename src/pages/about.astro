@@ -64,25 +64,6 @@ const milestones = [
       </div>
     </section>
 
-    <!-- Coding Activity -->
-    <section class="about-section">
-      <div class="about-section__header">
-        <h2 class="about-section__title">Coding Activity</h2>
-        <a href="/about-me/coding-activity/" class="about-section__link">View stats &rarr;</a>
-      </div>
-      <p class="about-section__lead">
-        Tracked coding hours, languages, and editor usage - a live snapshot of what I'm working on.
-      </p>
-      <a href="/about-me/coding-activity/" class="activity-card">
-        <div class="activity-card__icon" aria-hidden="true">&lt;/&gt;</div>
-        <div class="activity-card__body">
-          <div class="activity-card__title">WakaTime stats</div>
-          <div class="activity-card__sub">Languages &middot; Editors &middot; Weekly hours</div>
-        </div>
-        <div class="activity-card__arrow">&rarr;</div>
-      </a>
-    </section>
-
     <!-- Writing -->
     <section class="about-section">
       <div class="about-section__header">
@@ -262,53 +243,12 @@ const milestones = [
   }
 
   /* ── Activity card ── */
-  .activity-card {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 20px 24px;
-    border: 1px solid var(--element4);
-    border-radius: 10px;
-    background: var(--surface2);
-    text-decoration: none;
-    color: inherit;
-    transition: border-color 0.2s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
-  }
 
-  .activity-card:hover {
-    border-color: var(--element3);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px -8px var(--card-shadow-color);
-  }
 
-  .activity-card__icon {
-    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 22px;
-    color: var(--primary-color);
-    flex-shrink: 0;
-  }
 
-  .activity-card__body {
-    flex: 1;
-  }
 
-  .activity-card__title {
-    font-family: 'Geist', 'Sora Fallback', 'Geist', 'IBM Plex Sans Fallback', sans-serif;
-    font-weight: 600;
-    font-size: var(--body);
-    margin-bottom: 2px;
-  }
 
-  .activity-card__sub {
-    font-size: var(--caption);
-    color: var(--element2);
-  }
 
-  .activity-card__arrow {
-    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
-    font-size: 18px;
-    color: var(--element3);
-  }
 
   /* ── Responsive ── */
   @media (max-width: 480px) {

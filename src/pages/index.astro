@@ -399,7 +399,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){wins.f
 
 /* command palette */
 const cmds=[...wins.map(a=>[a.textContent.split(':')[1],a.getAttribute('href'),'section']),
- ['blog','/blog/','site'],['hacks','/hacks/','site'],['journey','/about-me/journey/','site'],['coding activity','/about-me/coding-activity/','site'],['resume','/Samuel_Lawerence_SDM_2026.pdf','file'],['rss','/rss.xml','site'],
+ ['blog','/blog/','site'],['hacks','/hacks/','site'],['journey','/about-me/journey/','site'],['resume','/Samuel_Lawerence_SDM_2026.pdf','file'],['rss','/rss.xml','site'],
  ...[...document.querySelectorAll('#ls a')].map(a=>[a.querySelector('.nm').textContent,a.getAttribute('href'),'tool']),
  ['github','https://github.com/samuellawrentz','social'],['linkedin','https://in.linkedin.com/in/samuel-lawrentz','social']];
 const pal=$('pal'),pq=$('pq'),pl=$('pl');let sel=0,list=cmds;
