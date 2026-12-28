@@ -3,7 +3,7 @@ title: "How I Wired Claude Code Into Neovim (It's Smaller Than You Think)"
 date: 2026-10-03
 path: /blog/neovim-with-claude-code/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [neovim, claude, ai, terminal]
 description: No AI chat sidebar, no completion plugin. One lazy-loaded plugin, ten keymaps, a few diff tools, and an AGENTS.md so Claude can edit my Neovim config without breaking it.
 ---

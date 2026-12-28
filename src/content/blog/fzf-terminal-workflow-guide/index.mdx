@@ -3,7 +3,7 @@ title: fzf — The One CLI Tool I Recommend to Everyone
 date: 2026-04-02
 path: /blog/fzf-terminal-workflow-guide/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [cli, terminal, productivity, zsh, neovim]
 description: "fzf is the CLI tool I've been asked about more than any other. Here's how I actually use it — and the integrations that make it irreplaceable."
 ---
@@ -66,7 +66,7 @@ Same shape every time: pipe a list in, pick something, pipe it somewhere useful.
 
 ## Ghostty makes previews better
 
-fzf's `--preview` flag renders noticeably better in [Ghostty](/blog/ghostty-config/) — the GPU-accelerated rendering means the preview pane updates instantly as you type. Pair it with `bat` for syntax highlighting:
+fzf's `--preview` flag renders noticeably better in [Ghostty](/blog/minimal-ghostty-config/) — the GPU-accelerated rendering means the preview pane updates instantly as you type. Pair it with `bat` for syntax highlighting:
 
 ```bash
 fzf --preview 'bat --color=always {}'
@@ -78,7 +78,7 @@ fzf --preview 'bat --color=always {}'
 
 ## In Neovim
 
-[fzf-lua](https://github.com/ibhagwan/fzf-lua) brings everything into Neovim and supports Ghostty's kitty graphics protocol — image previews in file search, inside your editor. It's the integration I've settled on in [my Neovim config](/blog/neovim-config/).
+[fzf-lua](https://github.com/ibhagwan/fzf-lua) brings everything into Neovim and supports Ghostty's kitty graphics protocol — image previews in file search, inside your editor. It's the integration I've settled on in [my Neovim config](/blog/minimal-neovim-config/).
 
 ```lua
 { "ibhagwan/fzf-lua", opts = {} }

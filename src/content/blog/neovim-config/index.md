@@ -1,7 +1,7 @@
 ---
 title: My Neovim Config - Opinionated, Minimal, and Actually Usable
 date: 2026-03-15
-heroImage: ./header.png
+heroImage: ./header.webp
 path: /blog/minimal-neovim-config/
 published: true
 featured: true
@@ -75,7 +75,7 @@ vim.api.nvim_set_hl(0, "CursorLine", { bg = "#1a1a1a" })
 
 This is what makes the Ghostty blur visible through Neovim. Rose Pine provides the syntax colors, but the background is fully transparent. The cursor line gets a subtle dark tint so you don't lose track of where you are.
 
-![Neovim with outline symbols and Rose Pine theme](./nvim-code-outline.png)
+![Neovim with outline symbols and Rose Pine theme](./nvim-code-outline.webp)
 
 ### OSC 52 Clipboard
 
@@ -154,7 +154,7 @@ Space is my leader key. Here are the ones I use most:
 
 The `H` and `L` remaps are probably my favorite small change. Way more natural than `^` and `$`.
 
-![My full setup - Neovim + tmux + Claude Code side by side](./nvim-tmux-claude.png)
+![My full setup - Neovim + tmux + Claude Code side by side](./nvim-tmux-claude.webp)
 
 ## Why Not Use a Distro?
 

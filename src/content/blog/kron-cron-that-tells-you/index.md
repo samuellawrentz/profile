@@ -3,7 +3,7 @@ title: "kron - I Got Tired of Cron Not Telling Me Anything"
 date: 2026-10-05
 path: /blog/kron-cron-that-tells-you-what-happened/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [rust, cli, terminal, tools]
 description: Cron runs your job and forgets it ever happened. kron is the small Rust tool I wrote that keeps every run's output, exit code and duration one command away.
 ---

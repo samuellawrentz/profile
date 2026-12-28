@@ -1,7 +1,7 @@
 ---
 title: "Being Cheap With Your Tools Is a Tax on Your Time"
 date: 2026-07-05
-heroImage: ./header.png
+heroImage: ./header.webp
 path: /blog/being-cheap-with-your-tools/
 published: true
 tags: [productivity, developer-tools, developer-life, mindset, career]

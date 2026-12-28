@@ -1,7 +1,7 @@
 ---
 title: "You Can't Avoid the Hard Part - When to Take the Big Swing"
 date: 2026-07-06
-heroImage: ./header.png
+heroImage: ./header.webp
 path: /blog/you-cant-avoid-the-hard-part/
 published: true
 tags: [engineering, decision-making, architecture, leadership, career]

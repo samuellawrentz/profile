@@ -1,6 +1,12 @@
 const fs = require("fs");
 const path = require("path");
 const { createCanvas, loadImage } = require("canvas");
+const sharp = require("sharp");
+
+function findHeader(dir, files) {
+  const name = ["header.png", "header.webp"].find((f) => files.includes(f));
+  return name ? path.join(dir, name) : null;
+}
 
 // Parse frontmatter from MDX files
 function parseFrontmatter(content) {
@@ -53,7 +59,10 @@ async function generateImage(title, id, headerPath) {
 
   try {
     if (headerPath && fs.existsSync(headerPath)) {
-      const baseImage = await loadImage(headerPath);
+      // node-canvas cannot decode WebP, so convert it to PNG first
+      const baseImage = await loadImage(
+        headerPath.endsWith(".webp") ? await sharp(headerPath).png().toBuffer() : headerPath
+      );
       const logo = await loadImage(path.resolve("src/assets/logo.jpg"));
 
       const aspectRatio = baseImage.width / baseImage.height;
@@ -100,6 +109,7 @@ async function generateImage(title, id, headerPath) {
     }
   } catch (error) {
     // Ultimate fallback
+    console.warn(`  Header failed for ${id}: ${error.message}`);
     ctx.fillStyle = "#1a1a2e";
     ctx.fillRect(0, 0, outputWidth, outputHeight);
     generateText(ctx, title);
@@ -131,7 +141,7 @@ async function main() {
       const fm = parseFrontmatter(content);
       if (!fm.path || fm.published === 'false') continue;
 
-      const headerPath = files.includes('header.png') ? path.join(entryPath, 'header.png') : null;
+      const headerPath = findHeader(entryPath, files);
 
       dirs.push({ title: fm.title, path: fm.path, headerPath });
     }
@@ -155,7 +165,7 @@ async function main() {
         const fm = parseFrontmatter(content);
         if (!fm.path) continue;
 
-        const headerPath = files.includes('header.png') ? path.join(entryPath, 'header.png') : null;
+        const headerPath = findHeader(entryPath, files);
         dirs.push({ title: fm.title, path: fm.path, headerPath });
       }
     }

@@ -3,7 +3,7 @@ title: "BrowserSkill - Let the Agent Borrow a Tab Instead of Stealing Your Cooki
 date: 2026-09-17
 path: /blog/browserskill-borrow-a-tab/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [ai, claude-code, tools, browser, security]
 description: I spent a week smuggling cookies into a headless Chrome so an agent could read my X bookmarks. BrowserSkill flips it. The agent comes to your real browser, asks to borrow a tab, and the allow switch lives where the agent cannot reach it.
 ---

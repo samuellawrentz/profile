@@ -3,7 +3,7 @@ title: "My Herdr Setup - Keybinds, Popups and Hopping Between Agents"
 date: 2026-10-01
 path: /blog/my-herdr-setup/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [herdr, terminal, cli, ai]
 description: One config file, a ctrl+a prefix, and a few keys that jump between coding agents across every workspace. Here is the Herdr setup I use every day.
 ---

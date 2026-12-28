@@ -3,7 +3,7 @@ title: "Turn a Book Into Claude Code Skills - What Ten of Them Taught Me About W
 date: 2026-09-15
 path: /blog/book-to-claude-skills/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [claude-code, ai, skills, tools]
 description: Someone turned a business book into ten Claude Code skills. I read all ten, ran one on a real decision, and came away with a template for turning any method you already trust into a skill.
 ---

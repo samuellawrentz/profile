@@ -3,7 +3,7 @@ title: "Rules First, Model Second - I Ran Alibaba's open-code-review on My Own C
 date: 2026-09-13
 path: /blog/open-code-review-hybrid-reviewer/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [ai, code-review, tools, testing]
 description: A code reviewer that decides which files to look at and which rules apply before the LLM sees a single line. I pointed it at two real commits. Sixteen seconds, four findings, one dropped on the floor.
 ---

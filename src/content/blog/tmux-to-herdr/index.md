@@ -3,7 +3,7 @@ title: "Three Years of tmux, One Commit to Leave - Moving to Herdr"
 date: 2026-10-02
 path: /blog/tmux-to-herdr/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [herdr, tmux, terminal, cli]
 description: My .tmux.conf has 28 commits going back to 2023. In July I ported it to Herdr in one go. Here is what moved over cleanly, what I deleted, and what I still keep tmux around for.
 ---

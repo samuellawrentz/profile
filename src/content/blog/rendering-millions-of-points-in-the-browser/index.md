@@ -1,7 +1,7 @@
 ---
 title: "Rendering Millions of Points in the Browser Without Killing the Tab"
 date: 2026-07-06
-heroImage: ./header.png
+heroImage: ./header.webp
 path: /blog/rendering-millions-of-points-in-the-browser/
 published: true
 tags: [frontend, performance, dataviz, canvas, webgl, charts]

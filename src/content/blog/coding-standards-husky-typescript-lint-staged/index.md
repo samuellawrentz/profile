@@ -2,7 +2,7 @@
 title: Enforcing coding standards via Typescript, Husky and Lint-staged
 path: /blog/coding-standards-husky-typescript-lint-staged
 description: This blog walks through setting up Typescript, Husky, and lint-staged for enforcing coding standards in a team. The author shares the configuration process for these tools and provides a workaround for submodules. This approach ensures linting and formatting happens before each commit for better code quality.
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [coding practices, linter]
 published: true
 date: 2024-01-20

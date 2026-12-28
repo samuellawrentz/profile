@@ -3,7 +3,7 @@ title: "I Put 'Do Not Overengineer' in CLAUDE.md and Measured What It Does"
 date: 2026-09-16
 path: /blog/do-not-overengineer/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [claude-code, ai, productivity, tools]
 description: The joke is that telling an agent "do not overengineer" gets you an overengineering prevention framework. I ran the sentence, and a rule ladder, against the same two tasks on Sonnet and Opus and counted the lines.
 ---

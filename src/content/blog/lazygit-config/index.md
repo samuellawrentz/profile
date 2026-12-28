@@ -3,7 +3,7 @@ title: "My lazygit Config - Branch Menus, Ticket Commits and a Dinosaur"
 date: 2026-10-06
 path: /blog/lazygit-config-custom-commands/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [git, lazygit, terminal, cli]
 description: 73 lines of YAML that turned lazygit from "nice git UI" into the place I make every commit. Custom commands, a branch-type menu, ticket-prefixed commits and AI messages.
 ---
