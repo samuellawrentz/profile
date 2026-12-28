@@ -4,6 +4,9 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+  schedule:
+    # Daily at 00:30 UTC (06:00 IST) so the contribution counts stay current.
+    - cron: '30 0 * * *'
 
 permissions:
   contents: read
@@ -32,6 +35,8 @@ jobs:
 
       - name: Build
         run: bun run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
