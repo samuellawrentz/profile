@@ -1,7 +1,7 @@
 ---
 title: "The Part of the Job AI Can't Grade - A Developer's Edge in the Age of AI"
 date: 2026-07-06
-heroImage: ./header.png
+heroImage: ./header.webp
 path: /blog/the-part-of-the-job-ai-cant-grade/
 published: true
 tags: [career, developer-life, ai, software-engineering, mindset]

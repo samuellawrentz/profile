@@ -1,7 +1,7 @@
 ---
 title: "Lighthouse 41 to 100 - Delete the Cool Thing First"
 date: 2026-08-17
-heroImage: ./header.png
+heroImage: ./header.webp
 path: /blog/lighthouse-41-to-100/
 published: true
 tags: [performance, lighthouse, css, web-vitals]

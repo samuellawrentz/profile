@@ -1,7 +1,7 @@
 ---
 title: A Minimal Ghostty Config (That Actually Makes Sense)
 date: 2025-10-25
-heroImage: ./header.png
+heroImage: ./header.webp
 path: /blog/minimal-ghostty-config/
 published: true
 featured: true
@@ -74,7 +74,7 @@ This config gives me everything I need: good looks, smooth tmux integration, and
 
 ### Screenshot of my terminal
 
-![My terminal with the minimal config](./ghostty-1.png)
+![My terminal with the minimal config](./ghostty-1.webp)
 
 ## Getting Started
 

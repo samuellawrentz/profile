@@ -3,7 +3,7 @@ title: "Don't Just Ship With AI. Learn With It."
 date: 2026-07-04
 path: /blog/learn-with-ai/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [ai, learning, productivity, workflow]
 description: "Everyone is racing to make AI build for them. The bigger win is making it teach you. A tweet reminded me I have been sleeping on the best thing this stuff does."
 ---

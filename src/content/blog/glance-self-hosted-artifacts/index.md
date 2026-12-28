@@ -1,7 +1,7 @@
 ---
 title: "Glance - A Self-Hosted Alternative to Claude Artifacts"
 date: 2026-08-01
-heroImage: ./header.png
+heroImage: ./header.webp
 path: /blog/glance-self-hosted-artifacts/
 published: true
 tags: [ai, agents, cloudflare, open-source, developer-tools]

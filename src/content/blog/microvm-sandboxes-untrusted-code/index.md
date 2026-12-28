@@ -1,7 +1,7 @@
 ---
 title: "A Sandbox That Boots in 60ms - MicroVMs vs Containers for Untrusted Code"
 date: 2026-07-06
-heroImage: ./header.png
+heroImage: ./header.webp
 path: /blog/microvm-sandboxes-untrusted-code/
 published: true
 tags: [infrastructure, sandbox, microvm, containers, security, performance]

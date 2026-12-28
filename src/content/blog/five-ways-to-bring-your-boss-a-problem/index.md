@@ -1,7 +1,7 @@
 ---
 title: "The Five Ways to Bring Your Boss a Problem"
 date: 2026-07-07
-heroImage: ./header.png
+heroImage: ./header.webp
 path: /blog/five-ways-to-bring-your-boss-a-problem/
 published: true
 tags: [career, leadership, management, communication, growth]

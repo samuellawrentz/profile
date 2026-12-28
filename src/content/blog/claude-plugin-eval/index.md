@@ -3,7 +3,7 @@ title: "claude plugin eval - Finally a Way to Prove Your Skill Does Anything"
 date: 2026-09-12
 path: /blog/claude-plugin-eval/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [claude-code, ai, tools, testing]
 description: Claude Code can now run your plugin or skill against test cases, score the runs, then run the same cases without it and show the delta. I wrote an eval for one of my skills. Here is the file format, and the wall I hit.
 ---

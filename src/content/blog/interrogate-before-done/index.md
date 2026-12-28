@@ -3,7 +3,7 @@ title: "Interrogate What You Built Before Calling It Done - I Ran the Prompt on 
 date: 2026-09-10
 path: /blog/interrogate-what-you-built-before-calling-it-done/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [ai, code-quality, tools, astro]
 description: A three-question prompt that asks an agent to delete before it simplifies and simplify before it optimizes. I pointed it at this blog's own code and it found 128 lines to remove.
 ---

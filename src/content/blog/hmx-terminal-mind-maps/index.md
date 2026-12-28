@@ -3,7 +3,7 @@ title: "hmx - Terminal Mind Maps in Plain Text, and Why I Ported h-m-m to Go"
 date: 2026-09-15
 path: /blog/hmx-terminal-mind-maps/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [terminal, go, tools, productivity, taskwarrior]
 description: I kept my brainstorm maps in h-m-m for a year. Then one map got too big and could not link to another. So I ported it to Go, added links, a list screen and extract, and kept everything plain text.
 ---
@@ -29,7 +29,7 @@ What is new is everything one map cannot do on its own:
 
 ![The list screen: every map in the folder, nested under whoever links to it](./list.png)
 
-![A map with a breadcrumb, a [[deep]] link and a node with a body](./link.png)
+![A map with a breadcrumb, a [[deep]] link and a node with a body](./link.webp)
 
 Here is the whole file format. This is `backend.hmm`, with tabs shown as arrows:
 
@@ -61,7 +61,7 @@ backend › infra [1]
 
 A node with notes shows `…` after its title, and the notes sit in a pane at the bottom while it is selected:
 
-![A node body shown in the bottom pane](./body.png)
+![A node body shown in the bottom pane](./body.webp)
 
 No ids. No index. No database. The backlink engine is `grep`. If you rename a map, hmx rewrites `[[old` to `[[new` across the folder and tells you how many files it touched. Sync is `git`, hmx never talks to a network.
 

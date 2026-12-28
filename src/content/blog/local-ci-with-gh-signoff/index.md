@@ -1,7 +1,7 @@
 ---
 title: "You Are the CI Now - Local CI With gh-signoff"
 date: 2026-07-05
-heroImage: ./header.png
+heroImage: ./header.webp
 path: /blog/local-ci-with-gh-signoff/
 published: true
 tags: [ci, local-ci, github, cli, testing, workflow, productivity]

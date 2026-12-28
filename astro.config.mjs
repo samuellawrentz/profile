@@ -2,8 +2,6 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
-import react from '@astrojs/react';
-import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://samuellawrentz.com',
@@ -19,7 +17,6 @@ export default defineConfig({
     inlineStylesheets: 'always',
   },
   vite: {
-    plugins: [tailwindcss()],
     server: {
       watch: {
         ignored: ['**/.omc/**'],
@@ -29,7 +26,6 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap(),
-    react(),
   ],
   markdown: {
     shikiConfig: {

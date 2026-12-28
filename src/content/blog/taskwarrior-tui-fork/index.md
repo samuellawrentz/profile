@@ -3,7 +3,7 @@ title: "I Forked taskwarrior-tui Until It Felt Like Linear"
 date: 2026-10-04
 path: /blog/taskwarrior-tui-fork-linear-style/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [taskwarrior, terminal, tui, productivity]
 description: Taskwarrior holds my tasks, timewarrior holds my hours, and a fork of taskwarrior-tui glues them together with Linear-style pickers, a worked-time column and a pomodoro tab.
 ---

@@ -3,7 +3,7 @@ title: "A Different Favicon for Dev, Preview and Prod"
 date: 2026-07-05
 path: /blog/favicon-per-environment/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [productivity, astro, frontend, workflow]
 description: "I keep editing code, refreshing, and wondering why nothing changed, only to realize I am staring at the prod tab. A two-minute favicon trick kills that whole class of mistake."
 ---

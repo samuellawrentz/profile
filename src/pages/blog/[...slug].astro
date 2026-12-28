@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SEO from '../../components/SEO.astro';
 import IdeWindow from '../../components/IdeWindow.astro';
 import { Image } from 'astro:assets';
-import GiscusComments from '../../components/GiscusComments';
 import { formatDate, readTimeFromBody, wordCount, slugifyTag, hashOf } from '../../utils/blog';
 
 export async function getStaticPaths() {
@@ -167,19 +166,6 @@ const tabs = [
         </section>
       )}
 
-      {/* ── Comments ── */}
-      <section class="sec" data-file="comments/">
-        <p class="cmd comments-cmd"><span class="t-green">$</span> giscus --load ./comments</p>
-        <GiscusComments client:visible />
-      </section>
-
     </div>
   </IdeWindow>
 </BaseLayout>
-
-<style lang="scss">
-  /* ── Comments ── */
-  .comments-cmd {
-    margin-bottom: 24px;
-  }
-</style>

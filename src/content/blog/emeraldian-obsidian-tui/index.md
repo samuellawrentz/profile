@@ -3,7 +3,7 @@ title: "Obsidian in the Terminal - I Pointed emeraldian at My 199-Note Vault"
 date: 2026-09-11
 path: /blog/emeraldian-obsidian-tui/
 published: true
-heroImage: ./header.png
+heroImage: ./header.webp
 tags: [obsidian, terminal, rust, tools, neovim]
 description: A Rust TUI that opens your existing Obsidian vault with backlinks, a force-directed graph and Vim mode. I ran it on my real vault on a headless Linux box. Here is what rendered.
 ---
