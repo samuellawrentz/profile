@@ -2,6 +2,7 @@
 import SEO from '../components/SEO.astro';
 import GridBg from '../components/term/GridBg.astro';
 import { getCollection } from 'astro:content';
+import { getContributions } from '../utils/github-contributions';
 
 const all = await getCollection('blog', ({ data }) => data.published === true);
 const posts = all.sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()).slice(0, 6);
@@ -39,7 +40,9 @@ const log=[
  ['2018','Moved to web','Single-page apps and dynamic web apps.'],
  ['2017','Burning Glass','Intern in C and C++, then full-time SDE.','init']];
 
-const months: [string, number][] = [['J',18],['F',16],['M',16],['A',12],['M',24],['J',16],['J',28],['A',24],['S',38],['O',52],['N',100],['D',16]];
+const contrib = await getContributions();
+const fmtCount = (n: number) => n.toLocaleString('en-US');
+const monthSummary = contrib.months.map((m) => `${m.name} ${fmtCount(m.count)}`).join(', ');
 const hx = (s: string) => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(16).padStart(7, '0').slice(0, 7); };
 const title = 'Samuel Lawrentz - Engineering Manager, Plivo CX';
 const description = 'Samuel Lawrentz leads a lean team on Plivo CX shipping voice AI (STT, TTS, S2S), owns the infra, and builds tools that help agents ship faster.';
@@ -268,10 +271,10 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
  <div class="loop">
   <ol class="steps rv" id="steps">{steps.map((s) => <li><span>{s[0]}()</span><p><b>{s[1]}</b>{s[2]}</p></li>)}</ol>
   <div class="rv wr">
-   <div class="wtop"><div><div class="big" id="cnt">8,754</div><div class="lbl">commits in 2026</div></div><a class="src" href="https://git-wrapped.com/?u=samuellawerentz&s=summary">git-wrapped ↗</a></div>
-   <div class="kv"><div><b>108</b><span>day streak</span></div><div><b>Top 0.5%</b><span>on git-wrapped</span></div><div><b>Nov</b><span>best month</span></div><div><b>Wed</b><span>best day</span></div></div>
-   <div class="months" id="months" role="img" aria-label="Commits per month in 2026, relative: flat in spring, climbing from September, peaking in November">{months.map((m, i) => <div class={i === 10 ? 'pk' : ''}><i style={`height:${m[1]}%`}></i><span>{m[0]}</span></div>)}</div>
-   <p class="note">Source: git-wrapped, 2026. Monthly bars are relative, December is month-to-date.</p>
+   <div class="wtop"><div><div class="big" id="cnt" data-count={contrib.total}>{fmtCount(contrib.total)}</div><div class="lbl">contributions in {contrib.year}</div></div><a class="src" href="https://github.com/samuellawrentz">github ↗</a></div>
+   <div class="kv"><div><b>{contrib.longestStreak}</b><span>day streak</span></div><div><b>{contrib.activeDays}</b><span>active days</span></div><div><b>{contrib.bestMonth}</b><span>best month</span></div><div><b>{contrib.bestDay}</b><span>best day</span></div></div>
+   <div class="months" id="months" role="img" aria-label={`GitHub contributions per month in ${contrib.year}, personal and work combined: ${monthSummary}`}>{contrib.months.map((m, i) => <div class={i === contrib.peakIndex ? 'pk' : ''} title={`${m.name}: ${fmtCount(m.count)}`}><i style={`height:${m.height}%`}></i><span>{m.label}</span></div>)}</div>
+   <p class="note">Source: GitHub, <a href="https://github.com/samuellawrentz">@samuellawrentz</a> ({fmtCount(contrib.personal)}) + <a href="https://github.com/samuellawerentz">@samuellawerentz</a> ({fmtCount(contrib.work)}), {contrib.year}. Monthly bars are relative{contrib.monthToDate ? `, ${contrib.currentMonth} is month-to-date` : ''}.</p>
   </div>
  </div>
 </div></section>
@@ -386,7 +389,7 @@ if(!RM){gsap.registerPlugin(ScrollTrigger);
  gsap.from('.who,h1,.lede',{y:24,opacity:0,duration:.9,stagger:.1,ease:'power3.out'});
  document.querySelectorAll('.rv').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:.8,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
  gsap.from('.months i',{scaleY:0,stagger:.05,duration:.7,ease:'power3.out',scrollTrigger:{trigger:'#months',start:'top 85%'}});
- {const o={v:0},el=$('cnt');gsap.to(o,{v:8754,duration:1.6,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 85%'},onUpdate:()=>{el.textContent=Math.round(o.v).toLocaleString('en-US')}})}
+ {const o={v:0},el=$('cnt');gsap.to(o,{v:Number(el.dataset.count),duration:1.6,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 85%'},onUpdate:()=>{el.textContent=Math.round(o.v).toLocaleString('en-US')}})}
  gsap.from('.log .row',{x:-16,opacity:0,stagger:.06,duration:.5,scrollTrigger:{trigger:'#glog',start:'top 80%'}});
  {const ln=new Lenis({lerp:.12});ln.on('scroll',ScrollTrigger.update);gsap.ticker.add(x=>ln.raf(x*1000));gsap.ticker.lagSmoothing(0);
   document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();ln.scrollTo(a.getAttribute('href'),{offset:-60})}))}
