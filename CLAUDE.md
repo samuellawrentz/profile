@@ -15,7 +15,6 @@ Do not write from the top-level conventions alone - the voice guide is where pos
 
 - **Framework**: Astro 5 with MDX
 - **Styling**: SCSS (global.scss imports variables, heart, animations) plus scoped Astro styles
-- **Comments**: Giscus via a plain `<script>` in `src/pages/blog/[...slug].astro` (`pathname` mapping - changing post URLs or the mapping orphans existing comments). No React.
 - **Package Manager**: bun
 - **Deployment**: GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`)
 - **Domain**: samuellawrentz.com
