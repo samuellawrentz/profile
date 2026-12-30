@@ -342,12 +342,9 @@ const laneY=i=>H*.36+i*(H*(W<620?.34:.46)/(L()-1||1));
 const tags=['agent','eng','agent','infra'];
 const LL=$('logl');let nShip=0,nBlk=0;const pad=n=>String(n).padStart(2,'0');
 const lg=(id,ev,txt)=>{const d=new Date(),li=document.createElement('li');li.innerHTML=`<span class="tm">${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}</span><span class="id">${id}</span><span class="ev ${ev}">${txt}</span>`;LL.prepend(li);while(LL.children.length>16)LL.lastElementChild.remove()};
-/* ticket speed: starts slow, steps up every RAMP seconds, holds at the last value (reduced motion stays at 1x) */
-const RAMP=8,SPEEDS=[.5,.8,1.3,2,3.2,5];let vel=RM?1:SPEEDS[0];
-const step=dt=>{clock+=dt;if(!RM)vel+=(SPEEDS[Math.min(SPEEDS.length-1,Math.floor(clock/RAMP))]-vel)*Math.min(1,dt*3);
- const n=L(),tw=TW(),v=W*(W<620?.1:.085)*vel;
+const step=dt=>{clock+=dt;const n=L(),tw=TW(),v=W*(W<620?.1:.085);
  for(let i=0;i<n;i++){if(spawnAt[i]===undefined)spawnAt[i]=clock+i*.7;if(clock>=spawnAt[i]){const first=tk.filter(k=>k.l===i).reduce((m,k)=>Math.min(m,k.x),1e9);
-  if(first>X0()+tw+10){tk.push({l:i,x:X0(),id:'CX-'+idn++,s:'move',f:0,st:0,tag:tags[(idn+i)%tags.length]});spawnAt[i]=clock+(1.1+Math.random()*1.4)/vel}}}
+  if(first>X0()+tw+10){tk.push({l:i,x:X0(),id:'CX-'+idn++,s:'move',f:0,st:0,tag:tags[(idn+i)%tags.length]});spawnAt[i]=clock+1.1+Math.random()*1.4}}}
  tk.sort((a,b)=>b.x-a.x);
  for(const k of tk){if(k.s==='blocked')continue;const ahead=tk.filter(o=>o.l===k.l&&o.x>k.x).reduce((m,o)=>Math.min(m,o.x),1e9);
   const boost=k.f>0?1.8:1,nx=k.x+v*dt*boost;k.stuck=nx>ahead-tw-8;k.x=Math.min(nx,ahead-tw-8);k.f=Math.max(0,k.f-dt)}
