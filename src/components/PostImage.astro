@@ -1,0 +1,11 @@
+---
+// Image used by MDX posts: responsive widths, lazy by default.
+import { Image } from 'astro:assets';
+const { src, alt = '', ...rest } = Astro.props as Record<string, any>;
+const local = src && typeof src === 'object';
+const widths = local ? [400, 640, 800, 1200, 1560].filter((w) => w < src.width) : [];
+if (local) widths.push(Math.min(src.width, 1600));
+---
+{local
+  ? <Image src={src} alt={alt} widths={widths} sizes="(min-width: 880px) 780px, 92vw" {...rest} />
+  : <img src={src} alt={alt} loading="lazy" decoding="async" {...rest} />}

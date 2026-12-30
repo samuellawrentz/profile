@@ -53,7 +53,7 @@ const next = () => r++;
         </div>
         {head.data.heroImage && (
           <div class="feat__media">
-            <Image src={head.data.heroImage} alt={head.data.title} width={720} height={432} loading="eager" fetchpriority="high" />
+            <Image src={head.data.heroImage} alt={head.data.title} width={720} height={432} widths={[360, 640, 720]} sizes="(min-width: 760px) 320px, 90vw" loading="eager" fetchpriority="high" />
           </div>
         )}
       </a>
@@ -142,7 +142,7 @@ const next = () => r++;
     --line-strong: color-mix(in srgb, var(--dim) 50%, transparent);
     --text: var(--ink);
     --text-2: var(--dim);
-    --text-3: color-mix(in srgb, var(--dim) 70%, transparent);
+    --text-3: var(--dim);
     --accent: var(--acc);
     --accent-text: var(--acc);
     --glow-a: transparent;
@@ -154,7 +154,7 @@ const next = () => r++;
     max-width: 860px;
     margin: 0 auto;
     padding: 40px 24px 64px;
-    font-family: 'Geist', 'IBM Plex Sans Fallback', sans-serif;
+    font-family: 'Geist', 'Geist Fallback', sans-serif;
     color: var(--text);
   }
 
@@ -177,7 +177,7 @@ const next = () => r++;
 
   .head__eyebrow {
     margin: 0 0 18px;
-    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'Geist Mono Fallback', monospace;
     font-size: 12px;
     letter-spacing: 0.02em;
     color: var(--text-3);
@@ -185,7 +185,7 @@ const next = () => r++;
 
   .head__title {
     margin: 0 0 16px;
-    font-family: 'Geist', 'Sora Fallback', sans-serif;
+    font-family: 'Geist', 'Geist Fallback', sans-serif;
     font-weight: 700;
     font-size: clamp(40px, 6.4vw, 64px);
     line-height: 1.03;
@@ -252,7 +252,7 @@ const next = () => r++;
     align-items: center;
     gap: 14px;
     margin: 0 0 12px;
-    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'Geist Mono Fallback', monospace;
     font-size: 12px;
     color: var(--text-3);
   }
@@ -269,7 +269,7 @@ const next = () => r++;
 
   .feat__title {
     margin: 0 0 12px;
-    font-family: 'Geist', 'Sora Fallback', sans-serif;
+    font-family: 'Geist', 'Geist Fallback', sans-serif;
     font-weight: 600;
     font-size: clamp(21px, 3vw, 27px);
     line-height: 1.22;
@@ -326,7 +326,7 @@ const next = () => r++;
 
   .yr__label {
     margin: 0;
-    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'Geist Mono Fallback', monospace;
     font-weight: 500;
     font-size: 13px;
     letter-spacing: 0.16em;
@@ -334,7 +334,7 @@ const next = () => r++;
   }
 
   .yr__count {
-    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'Geist Mono Fallback', monospace;
     font-size: 11.5px;
     color: var(--text-3);
   }
@@ -368,7 +368,7 @@ const next = () => r++;
   li + li .post { border-top: 1px solid var(--line); }
 
   .post__date {
-    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'Geist Mono Fallback', monospace;
     font-size: 12px;
     color: var(--text-3);
     white-space: nowrap;
@@ -384,7 +384,7 @@ const next = () => r++;
   }
 
   .post__time {
-    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'Geist Mono Fallback', monospace;
     font-size: 11.5px;
     color: var(--text-3);
     white-space: nowrap;
@@ -414,7 +414,7 @@ const next = () => r++;
     flex-wrap: wrap;
 
     a {
-      font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
+      font-family: 'Geist Mono', 'Geist Mono Fallback', monospace;
       font-size: 12.5px;
       color: var(--text-2);
       text-decoration: none;
@@ -426,7 +426,7 @@ const next = () => r++;
 
   .strip__sig {
     margin: 0;
-    font-family: 'Geist Mono', 'JetBrains Mono Fallback', monospace;
+    font-family: 'Geist Mono', 'Geist Mono Fallback', monospace;
     font-size: 12px;
     color: var(--text-3);
   }

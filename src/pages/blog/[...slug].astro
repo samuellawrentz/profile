@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SEO from '../../components/SEO.astro';
 import IdeWindow from '../../components/IdeWindow.astro';
 import { Image } from 'astro:assets';
+import PostImage from '../../components/PostImage.astro';
 import { formatDate, readTimeFromBody, wordCount, slugifyTag, hashOf } from '../../utils/blog';
 
 export async function getStaticPaths() {
@@ -93,13 +94,17 @@ const tabs = [
               alt={post.data.title}
               width={900}
               height={480}
+              widths={[400, 640, 900]}
+              sizes="(min-width: 960px) 900px, 92vw"
+              loading="eager"
+              fetchpriority="high"
               class="post__hero-img"
             />
           </div>
         )}
 
         <div class="article-content">
-          <Content />
+          <Content components={{ img: PostImage }} />
         </div>
       </article>
 

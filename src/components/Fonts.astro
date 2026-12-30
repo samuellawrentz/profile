@@ -1,0 +1,27 @@
+---
+// Self-hosted Geist, inlined @font-face + preload, so no third-party CSS blocks first paint.
+import sans from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import sansExt from '@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2?url';
+import mono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import monoExt from '@fontsource-variable/geist-mono/files/geist-mono-latin-ext-wght-normal.woff2?url';
+import monoBox from '@fontsource-variable/geist-mono/files/geist-mono-symbols2-wght-normal.woff2?url';
+
+const LATIN = 'U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212';
+const EXT = 'U+100-130,U+132-151,U+154-2BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0';
+const face = (family: string, url: string, range: string) =>
+  `@font-face{font-family:'${family}';font-style:normal;font-weight:100 700;font-display:swap;src:url(${url}) format('woff2');unicode-range:${range}}`;
+
+// Local fallbacks sized to match Geist (measured from the font files), so the swap doesn't shift text.
+const css = [
+  face('Geist', sansExt, EXT),
+  face('Geist', sans, LATIN),
+  face('Geist Mono', monoExt, EXT),
+  face('Geist Mono', monoBox, 'U+2500-259F'),
+  face('Geist Mono', mono, LATIN),
+  `@font-face{font-family:'Geist Fallback';src:local('Arial');size-adjust:105.3%;ascent-override:95.5%;descent-override:28%;line-gap-override:0%}`,
+  `@font-face{font-family:'Geist Mono Fallback';src:local('Courier New');size-adjust:100%;ascent-override:100.5%;descent-override:29.5%;line-gap-override:0%}`,
+].join('');
+---
+<link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={mono} as="font" type="font/woff2" crossorigin />
+<style is:inline set:html={css}></style>
