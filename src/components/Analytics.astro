@@ -1,10 +1,13 @@
 ---
-// GTM + Ahrefs, injected once the page has loaded and the main thread is idle,
+// Google Analytics (loaded directly, no Tag Manager) + Ahrefs, injected once the page has loaded and the main thread is idle,
 // so trackers never compete with first paint.
 ---
 <script is:inline>
   (function () {
     window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', 'G-3V3RHXXBWE');
     var add = function (src, key) {
       var s = document.createElement('script');
       s.async = true;
@@ -13,8 +16,7 @@
       document.head.appendChild(s);
     };
     var start = function () {
-      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-      add('https://www.googletagmanager.com/gtm.js?id=GTM-MKMH3FD');
+      add('https://www.googletagmanager.com/gtag/js?id=G-3V3RHXXBWE');
       add('https://analytics.ahrefs.com/analytics.js', 'rMO053bV6tJQSyh3NrQxiw');
     };
     var idle = function () {
