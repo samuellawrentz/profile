@@ -317,7 +317,8 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
 
 
 <script>
-{
+/* start after the first paint, so canvas set-up doesn't hold it back */
+requestAnimationFrame(()=>setTimeout(()=>{
 const esc=(s:any)=>String(s).replace(/[&<>"']/g,(c:string)=>(({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'} as any)[c]));
 const $=(id:string):any=>document.getElementById(id);
 const tb=$('tbtn');const setT=()=>{const d=document.documentElement.getAttribute('color-mode')==='dark';tb.textContent=d?'☀':'☾';tb.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme')};setT();
@@ -390,7 +391,10 @@ document.fonts.ready.then(()=>{run();
 
 
 /* motion */
-if(!RM){document.body.classList.add('anim');
+if(!RM){
+ /* already on screen: leave visible instead of hiding and fading back in */
+ document.querySelectorAll('.rv,.months').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add('in')});
+ document.body.classList.add('anim');
  const count=el=>{const end=Number(el.dataset.count);let t0=0;const tick=ts=>{t0||=ts;const p=Math.min(1,(ts-t0)/1600);el.textContent=Math.round(end*(1-(1-p)**2)).toLocaleString('en-US');if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)};
  const rio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;rio.unobserve(e.target);if(e.target.id==='cnt')count(e.target);else e.target.classList.add('in')}),{rootMargin:'0px 0px -12% 0px'});
  document.querySelectorAll('.rv,.months,#cnt').forEach(el=>rio.observe(el));
@@ -425,7 +429,7 @@ addEventListener('keydown',e=>{const k=e.key;
  else if(k==='Enter'){const a=pl.querySelector('.sel a');if(a){close();a.click()}}});
 pq.addEventListener('input',()=>{sel=0;render()});
 
-}
+}));
 
 </script>
 </body>
