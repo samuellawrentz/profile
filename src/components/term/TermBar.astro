@@ -19,7 +19,7 @@ const active = (href: string) =>
         <a href={w.href} class={active(w.href) ? 'on' : ''} aria-current={active(w.href) ? 'page' : undefined}>{i}:{w.k}</a>
       ))}
     </div>
-    <button class="tbar__btn tbar__k" data-pal-open aria-label="Open command palette">⌘K</button>
+    <button class="tbar__btn tbar__k" data-pal-open aria-label="⌘K, open command palette">⌘K</button>
     <button class="tbar__btn" data-theme-toggle aria-label="Toggle theme">☾</button>
   </div>
 </nav>

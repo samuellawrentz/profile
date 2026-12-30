@@ -1,6 +1,8 @@
 ---
 import SEO from '../components/SEO.astro';
 import GridBg from '../components/term/GridBg.astro';
+import Fonts from '../components/Fonts.astro';
+import Analytics from '../components/Analytics.astro';
 import { getCollection } from 'astro:content';
 import { getContributions } from '../utils/github-contributions';
 
@@ -61,13 +63,8 @@ const description = 'Samuel Lawrentz leads a lean team on Plivo CX shipping voic
   document.documentElement.setAttribute('color-mode', mode);
 })();
 </script>
-<script src="https://analytics.ahrefs.com/analytics.js" data-key="rMO053bV6tJQSyh3NrQxiw" async></script>
-<script is:inline>
-(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-MKMH3FD');
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<Analytics />
+<Fonts />
 <link rel="alternate" type="application/rss+xml" title="Samuel Lawrentz" href="/rss.xml" />
 <SEO title={title} description={description} />
 <style is:global>
@@ -80,12 +77,12 @@ LAYOUT: status-bar nav, headline over a full-bleed scope, then panes: duties tab
 */
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f1ea,#0d1626);--bg2:light-dark(#e9e6dc,#121e33);--ink:light-dark(#141820,#e9ece6);
---dim:light-dark(#5b6170,#93a0b4);--faint:light-dark(#c9c5b8,#25344d);--acc:light-dark(#d9482a,#ff6f4f);--cy:light-dark(#1f7a92,#7fd3e6);
---mono:'Geist Mono',ui-monospace,Menlo,monospace}
+--dim:light-dark(#5b6170,#93a0b4);--faint:light-dark(#c9c5b8,#25344d);--acc:light-dark(#b9381d,#ff6f4f);--cy:light-dark(#1a6a80,#7fd3e6);
+--mono:'Geist Mono','Geist Mono Fallback',ui-monospace,Menlo,monospace}
 :root[color-mode=light]{color-scheme:light}:root[color-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,'Geist Fallback',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
 .band{padding:clamp(48px,7vw,104px) 0;border-top:1px solid var(--faint)}
@@ -210,8 +207,15 @@ footer{border-top:1px solid var(--faint);padding:56px 0 40px}
 .pbox li a{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border-radius:7px;text-decoration:none;font-size:15px}
 .pbox li a span{font:12px var(--mono);color:var(--dim)}
 .pbox li.sel a{background:var(--bg);color:var(--acc)}
-.rv{opacity:0;transform:translateY(18px)}
-.no-js .rv,.rm .rv{opacity:1;transform:none}
+/* hero: transform only, never opacity, so the entrance doesn't delay LCP */
+.who,h1,.lede{animation:rise .9s cubic-bezier(.22,1,.36,1) both}h1{animation-delay:.06s}.lede{animation-delay:.12s}
+@keyframes rise{from{transform:translateY(24px)}}
+/* scroll reveals: hidden only once JS is ready to reveal them */
+.anim .rv{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
+.anim .months i{transform:scaleY(0);transition:transform .7s cubic-bezier(.22,1,.36,1) calc(var(--i)*.05s)}
+.anim .log .row{opacity:0;transform:translateX(-16px);transition:opacity .5s ease-out calc(var(--i)*.06s),transform .5s ease-out calc(var(--i)*.06s)}
+.anim .rv.in,.anim .months.in i,.anim .log.in .row{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.who,h1,.lede{animation:none}}
 @media(max-width:860px){.lede,.loop{grid-template-columns:minmax(0,1fr)}.cta{justify-content:flex-start}
 .ls a{grid-template-columns:minmax(0,1fr) 24px;gap:4px 12px}.ls .pm{display:none}.ls .ds{grid-column:1}.ls .ar{grid-row:1;grid-column:2}}
 @media(max-width:600px){.bar .wrap{gap:10px}.kbtn{display:none}
@@ -224,17 +228,18 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
 .tbtn:hover{color:var(--ink);border-color:var(--dim)}.tbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 </head>
-<body class="no-js">
+<body>
 <GridBg />
 <nav class="bar"><div class="wrap">
  <span class="sess">samuel</span>
  <div class="wins" id="wins">
   <a href="#top">0:home</a><a href="#ops">1:ops</a><a href="#loop">2:sprint</a><a href="#tools">3:tools</a><a href="#log">4:log</a><a href="#writing">5:writing</a>
  </div>
- <button class="kbtn" id="kbtn" aria-label="Open command palette">⌘K</button>
+ <button class="kbtn" id="kbtn" aria-label="⌘K, open command palette">⌘K</button>
  <button class="tbtn" id="tbtn" aria-label="Toggle theme">☾</button>
 </div></nav>
 
+<main>
 <header class="hero" id="top">
  <div class="wrap">
   <p class="who"><b>samuel lawrentz</b> · engineering manager, Plivo CX · 9+ years shipping</p>
@@ -273,7 +278,7 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
   <div class="rv wr">
    <div class="wtop"><div><div class="big" id="cnt" data-count={contrib.total}>{fmtCount(contrib.total)}</div><div class="lbl">contributions in {contrib.year}</div></div><a class="src" href="https://github.com/samuellawrentz">github ↗</a></div>
    <div class="kv"><div><b>{contrib.longestStreak}</b><span>day streak</span></div><div><b>{contrib.activeDays}</b><span>active days</span></div><div><b>{contrib.bestMonth}</b><span>best month</span></div><div><b>{contrib.bestDay}</b><span>best day</span></div></div>
-   <div class="months" id="months" role="img" aria-label={`GitHub contributions per month in ${contrib.year}, personal and work combined: ${monthSummary}`}>{contrib.months.map((m, i) => <div class={i === contrib.peakIndex ? 'pk' : ''} title={`${m.name}: ${fmtCount(m.count)}`}><i style={`height:${m.height}%`}></i><span>{m.label}</span></div>)}</div>
+   <div class="months" id="months" role="img" aria-label={`GitHub contributions per month in ${contrib.year}, personal and work combined: ${monthSummary}`}>{contrib.months.map((m, i) => <div class={i === contrib.peakIndex ? 'pk' : ''} title={`${m.name}: ${fmtCount(m.count)}`}><i style={`height:${m.height}%;--i:${i}`}></i><span>{m.label}</span></div>)}</div>
    <p class="note">Source: GitHub, <a href="https://github.com/samuellawrentz">@samuellawrentz</a> ({fmtCount(contrib.personal)}) + <a href="https://github.com/samuellawerentz">@samuellawerentz</a> ({fmtCount(contrib.work)}), {contrib.year}. Monthly bars are relative{contrib.monthToDate ? `, ${contrib.currentMonth} is month-to-date` : ''}.</p>
   </div>
  </div>
@@ -286,7 +291,7 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
 
 <section class="band" id="log"><div class="wrap">
  <div class="hd rv"><h2>Nine years, one branch.</h2><span class="cmd">git log --oneline career</span></div>
- <div class="log rv" id="glog">{log.map((l, i) => <div class={`row${i ? '' : ' head'}`}><span class="h">{hx(l[1])}</span><span class="y">{l[0]}</span><span class="t">{l[1]}{l[3] && <span class="ref">({l[3]})</span>}<small>{l[2]}</small></span></div>)}</div>
+ <div class="log rv" id="glog">{log.map((l, i) => <div class={`row${i ? '' : ' head'}`} style={`--i:${i}`}><span class="h">{hx(l[1])}</span><span class="y">{l[0]}</span><span class="t">{l[1]}{l[3] && <span class="ref">({l[3]})</span>}<small>{l[2]}</small></span></div>)}</div>
 </div></section>
 
 <section class="band" id="writing"><div class="wrap">
@@ -294,6 +299,7 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
  <div class="posts rv" id="posts">{posts.map((p) => <a href={p.data.path}><span class="dt">{fmt(p.data.date)}</span><span class="tt">{p.data.title}</span><span class="ar">→</span></a>)}</div>
 </div></section>
 
+</main>
 <footer><div class="wrap">
  <div class="ft">
   <div><h3>Stuck on something?</h3><p>Unblocking is the job. Say hi.</p></div>
@@ -311,17 +317,12 @@ table thead{display:none}table tr{display:grid;padding:12px 0;border-bottom:1px 
 
 
 <script>
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 {
 const esc=(s:any)=>String(s).replace(/[&<>"']/g,(c:string)=>(({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'} as any)[c]));
 const $=(id:string):any=>document.getElementById(id);
 const tb=$('tbtn');const setT=()=>{const d=document.documentElement.getAttribute('color-mode')==='dark';tb.textContent=d?'☀':'☾';tb.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme')};setT();
 tb.addEventListener('click',()=>{const n=document.documentElement.getAttribute('color-mode')==='dark'?'light':'dark';document.documentElement.setAttribute('color-mode',n);try{localStorage.setItem('color-mode',n)}catch(e){};setT()});
-document.body.classList.remove('no-js');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(RM)document.body.classList.add('rm');
 
 /* theme colours */
 let C={};const readC=()=>{const cs=getComputedStyle(document.body);for(const k of['ink','dim','faint','acc','cy','bg','bg2'])C[k]=cs.getPropertyValue('--'+k).trim()||'#888';
@@ -381,22 +382,28 @@ const draw=()=>{cx.clearRect(0,0,W,H);const n=L(),tw=TW(),sm=W<620;
  if(cur.pulse>0){cx.strokeStyle=C.cy;cx.globalAlpha=cur.pulse;cx.lineWidth=2;cx.beginPath();cx.arc(cur.px,cur.py,(1-cur.pulse)*44+10,0,7);cx.stroke();cx.globalAlpha=1}
  const x=cur.x,y=cur.y;cx.fillStyle=C.ink;cx.strokeStyle=C.bg;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y+17);cx.lineTo(x+4.5,y+13);cx.lineTo(x+8,y+20);cx.lineTo(x+11,y+18.5);cx.lineTo(x+7.5,y+12);cx.lineTo(x+13,y+12);cx.closePath();cx.fill();cx.stroke();
  cx.font='500 11px "Geist Mono", monospace';const lw=cx.measureText('me').width+12;cx.fillStyle=C.acc;cx.beginPath();cx.roundRect(x+14,y+16,lw,18,4);cx.fill();cx.fillStyle=C.bg;cx.textAlign='left';cx.fillText('me',x+20,y+25.5)};
-const frame=ts=>{const t=ts/1000,dt=Math.min(.05,lastT?t-lastT:0);lastT=t;step(dt);draw();if(!RM)requestAnimationFrame(frame)};
+let seen=true,looping=false;
+const frame=ts=>{const t=ts/1000,dt=Math.min(.05,lastT?t-lastT:0);lastT=t;step(dt);draw();if(!RM&&seen)requestAnimationFrame(frame);else looping=false};
+const run=()=>{if(!looping){looping=true;lastT=0;requestAnimationFrame(frame)}};
 if(RM){for(let i=0;i<400;i++)step(1/30);}
 cur.x=W*.62;cur.y=H*.04;
-document.fonts.ready.then(()=>{readC();requestAnimationFrame(frame)});
+document.fonts.ready.then(()=>{run();
+ /* pause the board while it is scrolled out of view */
+ if(!RM)new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)run()}).observe(cv)});
 
 
 /* motion */
-if(!RM){gsap.registerPlugin(ScrollTrigger);
- gsap.from('.who,h1,.lede',{y:24,opacity:0,duration:.9,stagger:.1,ease:'power3.out'});
- document.querySelectorAll('.rv').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:.8,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
- gsap.from('.months i',{scaleY:0,stagger:.05,duration:.7,ease:'power3.out',scrollTrigger:{trigger:'#months',start:'top 85%'}});
- {const o={v:0},el=$('cnt');gsap.to(o,{v:Number(el.dataset.count),duration:1.6,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 85%'},onUpdate:()=>{el.textContent=Math.round(o.v).toLocaleString('en-US')}})}
- gsap.from('.log .row',{x:-16,opacity:0,stagger:.06,duration:.5,scrollTrigger:{trigger:'#glog',start:'top 80%'}});
- {const ln=new Lenis({lerp:.12});ln.on('scroll',ScrollTrigger.update);gsap.ticker.add(x=>ln.raf(x*1000));gsap.ticker.lagSmoothing(0);
-  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();ln.scrollTo(a.getAttribute('href'),{offset:-60})}))}
-}else document.querySelectorAll('.rv').forEach(el=>{el.style.opacity=1;el.style.transform='none'});
+if(!RM){document.body.classList.add('anim');
+ const count=el=>{const end=Number(el.dataset.count);let t0=0;const tick=ts=>{t0||=ts;const p=Math.min(1,(ts-t0)/1600);el.textContent=Math.round(end*(1-(1-p)**2)).toLocaleString('en-US');if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)};
+ const rio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;rio.unobserve(e.target);if(e.target.id==='cnt')count(e.target);else e.target.classList.add('in')}),{rootMargin:'0px 0px -12% 0px'});
+ document.querySelectorAll('.rv,.months,#cnt').forEach(el=>rio.observe(el));
+ /* smooth wheel scrolling: desktop only, fetched after load */
+ if(matchMedia('(pointer: fine)').matches){const go=async()=>{const {default:Lenis}=await import('lenis');const ln=new Lenis({lerp:.12});const raf=t=>{ln.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();ln.scrollTo(a.getAttribute('href'),{offset:-60})}))};
+  const idle=()=>'requestIdleCallback'in window?requestIdleCallback(go,{timeout:2000}):setTimeout(go,200);
+  if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true})}
+ else document.documentElement.style.scrollBehavior='smooth';
+}
 
 /* active window in bar */
 const wins=[...document.querySelectorAll('#wins a')];

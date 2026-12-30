@@ -1,7 +1,7 @@
 /* Light Mode (terminal paper) */
 :root[color-mode="light"] {
   color-scheme: light;
-  --bg: #f3f1ea; --bg2: #e9e6dc; --ink: #141820; --dim: #5b6170; --faint: #d6d2c4; --acc: #d9482a; --cy: #1f7a92;
+  --bg: #f3f1ea; --bg2: #e9e6dc; --ink: #141820; --dim: #5b6170; --faint: #d6d2c4; --acc: #b9381d; --cy: #1a6a80;
   --surface1: var(--bg);
   --surface2: var(--bg2);
   --surface3: #fbfaf6;
@@ -49,8 +49,8 @@
   --white: hsl(0, 0%, 100%);
   --body: clamp(16px, 3vw, 1.25rem);
   --caption: clamp(14px, 2vw, 0.75rem);
-  --font-sans: 'Geist', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', 'Geist Mono', ui-monospace, monospace;
+  --font-sans: 'Geist', 'Geist Fallback', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, monospace;
   --tertiary: hsl(55, 67%, 80%);
   --danger: hsl(10, 100%, 65%);
   --info: hsl(213, 99%, 28%);

@@ -14,8 +14,10 @@
     "@astrojs/mdx": "^4.3.13",
     "@astrojs/rss": "^4.0.15",
     "@astrojs/sitemap": "^3.7.0",
+    "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "@fontsource/playfair-display": "^6.0.1",
     "astro": "^5.17.1",
-    "gsap": "3.12.5",
     "lenis": "1.1.13",
     "sass": "^1.97.3"
   },
