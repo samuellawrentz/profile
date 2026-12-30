@@ -35,13 +35,17 @@
     if (Math.abs(ex) + Math.abs(ey) > 0.5) { sx += ex * 0.12; sy += ey * 0.12; dirty = true; }
     if (dirty) { draw(); dirty = false; kick(); }
   };
-  size(); readC();
-  addEventListener('resize', size);
-  new MutationObserver(readC).observe(document.documentElement, { attributes: true, attributeFilter: ['color-mode'] });
-  if (!RM && matchMedia('(pointer: fine)').matches) {
-    addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; kick(); }, { passive: true });
-    document.addEventListener('pointerleave', () => { mx = my = -999; kick(); });
-  }
+  const start = () => {
+    size(); readC();
+    addEventListener('resize', size);
+    new MutationObserver(readC).observe(document.documentElement, { attributes: true, attributeFilter: ['color-mode'] });
+    if (!RM && matchMedia('(pointer: fine)').matches) {
+      addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; kick(); }, { passive: true });
+      document.addEventListener('pointerleave', () => { mx = my = -999; kick(); });
+    }
+  };
+  // After the first paint: measuring and drawing here would hold it back.
+  requestAnimationFrame(() => setTimeout(start));
 </script>
 <style>
   #gridbg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
